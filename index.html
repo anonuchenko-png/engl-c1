@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5f58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="C1 English">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>C1 English</title>
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1d1d1b;--mut:#6d6a63;--line:#e4e0d6;--acc:#0f5f58;--acc2:#e8f2f0;--ok:#1f7a3d;--okbg:#e6f4ea;--err:#b3261e;--errbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fff4dc;--r:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#121413;--card:#1d201f;--ink:#ecebe7;--mut:#a09d95;--line:#2f3331;--acc:#5cc2b5;--acc2:#1f3330;--ok:#7dd69a;--okbg:#1c3324;--err:#ff8a80;--errbg:#3a1f1c;--warn:#f2c46b;--warnbg:#3a2f17}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:12px 14px}
+h1{font-size:30px;margin:6px 0 2px}h2{font-size:24px;margin:8px 0}h3{margin:4px 0 8px;font-size:18px}
+.muted{color:var(--mut)}.small{font-size:14px}.big{font-size:20px}.ok{color:var(--ok)}.err{color:var(--err)}.center{text-align:center}
+.hidden{display:none!important}
+.card,details.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.hero{text-align:center;padding:14px 0 6px}
+.go{display:block;width:100%;margin:16px 0 4px;padding:26px;border:0;border-radius:22px;background:var(--acc);color:#fff;font-size:28px;font-weight:700;letter-spacing:.3px;box-shadow:0 6px 18px rgba(15,95,88,.25)}
+@media (prefers-color-scheme:dark){.go{color:#0b1f1c}}
+.go:active{transform:scale(.98)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.between{justify-content:space-between}
+.btn,.primary{font:inherit;font-size:16px;border-radius:12px;padding:11px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;display:block;width:100%;margin-top:12px}
+@media (prefers-color-scheme:dark){.primary{color:#0b1f1c}}
+.btn:disabled,.primary:disabled{opacity:.5}
+.wide{display:block;width:100%;margin-top:10px}
+.link{font:inherit;font-size:15px;background:none;border:0;color:var(--acc);padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.danger{color:var(--err)}
+.week{display:flex;justify-content:space-between;margin-top:10px}
+.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:2px solid var(--line);color:var(--mut)}
+.dot.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.dot.today{border-color:var(--acc)}
+.stats{display:flex;justify-content:space-around;text-align:center}.stats b{display:block;font-size:22px}.stats span{font-size:13px;color:var(--mut)}
+.wk{border-top:1px solid var(--line);padding-top:8px;flex-wrap:nowrap}.wk .btn{flex:none}
+.kicker{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--acc);font-weight:700;margin-bottom:8px}
+.phrase{font-size:23px;font-weight:650;line-height:1.3;margin:4px 0}
+.ru{font-size:18px;margin:6px 0}
+.q{font-size:21px;font-weight:650;margin:4px 0 6px}
+.ex{background:var(--acc2);border-radius:12px;padding:10px 12px;margin:10px 0}
+.ex b{color:var(--acc)}
+.text{background:var(--acc2);border-radius:12px;padding:12px;line-height:1.55}
+.model{line-height:1.55}
+.gap{display:inline-block;min-width:60px;border-bottom:2px solid var(--acc);text-align:center;font-weight:700;color:var(--acc)}
+.gok{color:var(--ok);border-color:var(--ok)}.gbad{color:var(--err);border-color:var(--err)}
+.tts{border:0;background:none;font-size:20px;padding:2px 6px;vertical-align:middle;min-width:36px;min-height:36px}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{font:inherit;text-align:left;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.opt.small{font-size:15px}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--err);background:var(--errbg)}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.rate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.rate .primary{margin:0}
+.frame{margin:10px 0;padding-left:22px}.frame li{margin:3px 0}
+.phr li{margin:6px 0}
+details summary{cursor:pointer;padding:6px 0;font-weight:600}
+.voice{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin:12px 0}
+.rec.on{background:var(--errbg);border-color:var(--err);color:var(--err);font-weight:700}
+audio{width:100%;margin-top:6px}
+.transcript{background:var(--warnbg);border-radius:10px;padding:10px;margin-top:6px;font-style:italic}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.bubble{background:var(--acc2);border-radius:14px 14px 14px 4px;padding:12px;margin:12px 0}
+.hid{filter:blur(6px);user-select:none}
+.hintline{background:var(--warnbg);border-radius:10px;padding:8px 10px}
+.runbar{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.pdots{display:flex;gap:5px}.pdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.pdots i.d{background:var(--acc)}.pdots i.c{background:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+#rtimer.over{color:var(--ok);font-weight:700}
+.big-emoji{font-size:48px}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;color:var(--ink)}
+.lvs{display:flex;gap:3px;flex:none}.lv{width:8px;height:20px;border-radius:3px;background:var(--line)}
+.lv1{background:#bcd9d4}.lv2{background:#7fbcb3}.lv3{background:#3d958a}.lv4{background:var(--acc)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.seg button{font:inherit;font-size:15px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.seg button.act{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.act{color:#0b1f1c}}
+details.tense{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:10px 0}
+.tl{width:100%;height:auto;margin:6px 0}
+.tl .ax{stroke:var(--mut);stroke-width:2}.tl .axh{fill:var(--mut)}.tl .now{stroke:var(--err);stroke-width:1.5;stroke-dasharray:3 3}
+.tl .lb{font-size:10px;fill:var(--mut)}.tl .lb2{font-size:10.5px;fill:var(--ink)}
+.tl .mk{fill:var(--acc)}.tl .bar{stroke:var(--acc);stroke-width:5;stroke-linecap:round}.tl .bar.dash{stroke-dasharray:6 5;stroke-width:3}
+.tl .wave{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round}
+.trap{background:var(--warnbg);border-radius:10px;padding:9px 11px;font-size:15px}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cmpgrid .ex{font-size:15px}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav#tabs button{flex:1;font:inherit;font-size:11px;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:48px}
+nav#tabs button span{font-size:22px}
+nav#tabs button.act{color:var(--acc);font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20;align-items:flex-end}
+#modal.open{display:flex}
+#modalCard{background:var(--bg);width:100%;max-width:640px;margin:0 auto;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column}
+#modalBody{overflow:auto;padding:4px 16px calc(20px + env(safe-area-inset-bottom))}
+#modalClose{align-self:flex-end;margin:6px 10px 0;font-size:15px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:30;font-size:15px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<nav id="tabs">
+ <button data-tab="home"><span>🏠</span>Главная</button>
+ <button data-tab="vocab"><span>📚</span>Словарь</button>
+ <button data-tab="grammar"><span>🧩</span>Грамматика</button>
+ <button data-tab="speak"><span>🎙</span>Говорение</button>
+ <button data-tab="settings"><span>⚙️</span>Настройки</button>
+</nav>
+<div id="modal"><div id="modalCard"><button class="link" id="modalClose">Закрыть ✕</button><div id="modalBody"></div></div></div>
+<div id="toast"></div>
+<script>
+/* ===================== КОНТЕНТ v1 ===================== */
+/* id элементов не менять между версиями — к ним привязан прогресс */
+
+const VOCAB_RAW = [
+/* Unit 1 — Professional Identity, Career Paths (коллокации Ex. 4, навыки, вакансии) */
+["v_meet_deadline",1,"meet a deadline","уложиться в срок","Although the schedule was tight, we managed to [meet] the deadline."],
+["v_solve_problem",1,"solve a problem","решить проблему","I worked with two colleagues to [solve] a recurring problem in the delivery process."],
+["v_conduct_research",1,"conduct research","проводить исследование","The research group is currently [conducting] research into the long-term effects of the new technology."],
+["v_manage_project",1,"manage a project","руководить проектом","In my second year, I [managed] a small project with four other students."],
+["v_analyse_data",1,"analyse data","анализировать данные","Before any conclusions could be drawn, all the survey data had to be [analysed|analyzed] carefully."],
+["v_take_responsibility",1,"take responsibility for","взять на себя ответственность за","During my internship, I [took] responsibility for coordinating communication with external partners."],
+["v_work_independently",1,"work independently","работать самостоятельно","The project taught me to [work] independently while contributing to a larger team."],
+["v_communicate_effectively",1,"communicate effectively","эффективно общаться","In an international team, you need to [communicate] effectively with people from different backgrounds."],
+["v_collaborate_colleagues",1,"collaborate with colleagues","сотрудничать с коллегами","The team had been [collaborating] with colleagues from three departments for almost six months."],
+["v_develop_solution",1,"develop a solution","разработать решение","We [developed] a solution that reduced the waiting time from six days to two."],
+["v_coordinate_team",1,"coordinate a team","координировать команду","As the event organiser, I [coordinated] a team of eight volunteers."],
+["v_prioritise_tasks",1,"prioritise tasks","расставлять приоритеты в задачах","The project was completed on time because tasks had been [prioritised|prioritized] effectively."],
+["v_achieve_objective",1,"achieve an objective","достичь цели","Clear communication helped us [achieve] our main objective ahead of schedule."],
+["v_demonstrate_initiative",1,"take the initiative","проявить инициативу","When the supervisor was absent, I [took] the initiative and reorganised the timetable."],
+["v_acquire_experience",1,"acquire experience","приобрести опыт","Working part-time allowed me to [acquire] practical experience in user research."],
+["v_transferable_skills",1,"transferable skills","универсальные навыки (пригодятся на любой работе)","Time management and problem-solving are [transferable] skills."],
+["v_essential_req",1,"an essential requirement","обязательное требование","A degree in a related field is an [essential] requirement for this position."],
+["v_asset",1,"would be an asset","было бы плюсом (желательно)","Experience with Figma is not required, but it would be an [asset]."],
+["v_soft_skills",1,"soft skills","гибкие навыки (общение, работа в команде)","Employers increasingly value [soft] skills such as communication and adaptability."],
+
+/* Unit 2 — Writing Applications */
+["v_apply_position",2,"I am writing to apply for the position of …","пишу, чтобы откликнуться на позицию …","I am writing to [apply] for the position of Junior UX Designer advertised on your website."],
+["v_in_response",2,"in response to your advertisement","в ответ на ваше объявление","I am writing in [response] to your advertisement for a working student in user research."],
+["v_aligns_with",2,"closely align with","тесно соответствовать","This position closely [aligns] with my academic background and professional interests."],
+["v_provided_me",2,"provide sb with sth","дать кому-то что-то (знания, навыки)","My degree in media research has [provided] me with a strong foundation in research methods."],
+["v_gain_experience",2,"gain experience of","получить опыт в чём-то","During my internship, I [gained] experience of planning and running usability tests."],
+["v_responsible_for",2,"I was responsible for + -ing","я отвечала за …","I was responsible for [recruiting] participants and maintaining accurate records."],
+["v_enabled_me",2,"this experience enabled me to","этот опыт позволил мне","This experience [enabled] me to present complex results to non-specialists."],
+["v_strengthened",2,"strengthen my ability to","развить мою способность","Working to tight deadlines [strengthened] my ability to prioritise."],
+["v_contribute_effectively",2,"contribute effectively to","эффективно участвовать в / вносить вклад в","My experience would enable me to [contribute] effectively to your design team."],
+["v_directly_relevant",2,"be directly relevant to","напрямую относиться к","These skills are [directly] relevant to the responsibilities described in the advertisement."],
+["v_valuable_role",2,"particularly valuable in this role","особенно ценно в этой роли","My experience with user interviews would be particularly [valuable] in this role."],
+["v_cv_attached",2,"Please find my CV attached.","Моё резюме во вложении.","Please find my CV [attached] for further information about my qualifications."],
+["v_welcome_opportunity",2,"I would welcome the opportunity to …","я была бы рада возможности …","I would [welcome] the opportunity to discuss my application with you at interview."],
+["v_look_forward",2,"I look forward to hearing from you.","Буду рада вашему ответу.","Thank you for considering my application. I look forward to [hearing] from you."],
+["v_yours_faithfully",2,"Yours faithfully (BrE)","«С уважением», если имя адресата неизвестно (Dear Sir or Madam)","Dear Sir or Madam, … Yours [faithfully], Anna Onuchenko"],
+["v_yours_sincerely",2,"Yours sincerely (BrE)","«С уважением», если имя известно (Dear Ms Patel)","Dear Ms Patel, … Yours [sincerely], Anna Onuchenko"],
+["v_evidence",2,"provide evidence of","подтвердить фактами, доказать примером","Back up every claim and [provide] evidence of your key skills."],
+["v_valuable_contribution",2,"make a valuable contribution to","внести ценный вклад в","I believe I could make a [valuable] contribution to your team."],
+["v_tailored",2,"tailored to","адаптированный под","Each cover letter should be [tailored] to the company and the specific role."],
+["v_streamline",2,"streamline a process","упростить, оптимизировать процесс","I [streamlined] the ordering process, reducing the waiting time from six days to two."],
+["v_oversee",2,"oversee (oversaw)","курировать, контролировать работу","I [oversaw] the work of three student assistants throughout the project."],
+["v_implement",2,"implement","внедрить, реализовать","We developed and [implemented] a new filing system."],
+["v_appealing",2,"… is particularly appealing to me","… меня особенно привлекает","The opportunity to work on real user problems is particularly [appealing] to me."],
+
+/* Unit 3 — Job Interview Techniques */
+["v_interesting_q",3,"That's an interesting question. I'd say …","Интересный вопрос. Я бы сказала …","That's an interesting [question]. I'd say my main motivation is …"],
+["v_relevant_example",3,"Let me think of a relevant example.","Дайте подумать о подходящем примере.","Let me think of a [relevant] example."],
+["v_comes_to_mind",3,"A situation that comes to mind is …","Мне приходит на ум ситуация …","A situation that [comes] to mind is a group project in my second year."],
+["v_clarify",3,"Could you clarify what you mean by …?","Не могли бы вы уточнить, что вы имеете в виду под …?","Could you [clarify] what you mean by “stakeholder management”?"],
+["v_main_strength",3,"One of my main strengths is …","Одна из моих главных сильных сторон — …","One of my main [strengths] is explaining technical information clearly."],
+["v_looking_back",3,"Looking back, I would …","Оглядываясь назад, я бы …","[Looking] back, I would involve the client much earlier."],
+["v_learned_was",3,"What I learned from this experience was …","Из этого опыта я вынесла …","What I [learned|learnt] from this experience was how important regular communication is."],
+["v_having_identified",3,"Having identified the problem, I …","Определив проблему, я …","[Having] identified the problem, I corrected the import settings."],
+["v_rather_than",3,"Rather than …, I decided to …","Вместо того чтобы …, я решила …","[Rather] than ignoring the issue, I discussed it directly with my supervisor."],
+["v_as_a_result",3,"As a result, …","В результате …","As a [result], we completed the project two weeks before the deadline."],
+["v_succeeded_in",3,"we ultimately succeeded in + -ing","в итоге нам удалось …","We ultimately succeeded in [reducing] the number of errors."],
+["v_not_directly",3,"I haven't used … directly yet, but …","Я пока не работала с … напрямую, но …","I haven't used R [directly] yet, but I have used Python and SPSS."],
+["v_confident_learning",3,"I would be confident learning …","Я уверена, что быстро освою …","I would be [confident] learning R if it were required for the position."],
+["v_expand_further",3,"Would you like me to expand further on that?","Рассказать об этом подробнее?","Would you like me to [expand] further on that?"],
+["v_main_priorities",3,"What would be the main priorities for the person taking on this role?","Какие главные приоритеты у человека на этой позиции?","What would be the main [priorities] for the person taking on this role in the first few months?"],
+["v_next_stage",3,"Could you let me know what the next stage of the process will be?","Подскажите, каким будет следующий этап?","Could you let me know what the next [stage] of the process will be?"],
+["v_taking_time",3,"Thank you for taking the time to speak with me today.","Спасибо, что нашли время поговорить со мной.","Thank you for [taking] the time to speak with me today."],
+["v_under_pressure",3,"work under pressure","работать в условиях давления, стресса","I have learned to work [under] pressure without losing attention to detail."],
+["v_commercial_awareness",3,"commercial awareness","понимание бизнеса и рынка компании","Reading industry news helps you show [commercial] awareness in an interview."],
+["v_extensive_exp",3,"extensive experience of (вместо loads of stuff)","обширный опыт","During my internship, I gained [extensive] experience of handling customer data."],
+["v_encounter_problems",3,"encounter several problems (вместо a bunch of problems)","столкнуться с рядом проблем","We [encountered] several problems with the software."],
+["v_take_lead",3,"take the lead (вместо kinda took charge)","взять руководство на себя","I [took] the lead when the project manager was absent."],
+["v_identify_cause",3,"identify the cause (вместо figure out)","выявить причину","I had to [identify] what was causing the problem with the data."],
+["v_rewarding",3,"a rewarding experience (вместо awesome)","ценный, полезный опыт","Working on the project was a [rewarding] experience because I learned a lot."],
+["v_challenging",3,"challenging (вместо pretty difficult)","непростой, требующий усилий","The project was [challenging], but we finished it successfully."],
+["v_satisfied",3,"be very satisfied with (вместо really happy with)","быть очень довольным чем-то","My supervisor was very [satisfied] with the final report."]
+];
+
+/* ---------- Времена: справочник ---------- */
+const TENSES = [
+{code:"PRS",name:"Present Simple",form:"I work · she works · do you work?",
+ use:["факты и то, что верно всегда","привычки, регулярные действия","расписания — даже про будущее (The interview starts at 10.)"],
+ markers:"always, usually, often, every week, on Mondays",
+ ex:["I usually prioritise my tasks on Monday.","The team meets every Friday."],
+ trap:"Глаголы состояния (know, understand, believe, need, want) почти не бывают в Continuous: I understand, а не I am understanding.",
+ tl:[["dot",50],["dot",95],["dot",140],["dot",185],["dot",230],["dot",275],["lbl",160,"обычно, регулярно"]]},
+{code:"PRC",name:"Present Continuous",form:"I am working · she is working",
+ use:["происходит прямо сейчас","временный период (This semester I'm taking…)","договорённость на будущее с датой (I'm meeting her on Thursday.)"],
+ markers:"now, at the moment, currently, this semester",
+ ex:["At the moment, I'm working on an internal robotics project.","I'm meeting my supervisor on Thursday."],
+ trap:"«Работаю в компании» постоянно → I work at…; «сейчас занята проектом», временно → I'm working on…",
+ tl:[["wave",172,232],["lbl",202,"сейчас / в этот период"]]},
+{code:"PS",name:"Past Simple",form:"I worked · I did · did you work?",
+ use:["закончено, и понятно когда","цепочка событий в истории — так рассказывают STAR","прошлая работа или учёба, которая закончилась"],
+ markers:"yesterday, last year, two weeks ago, in 2025, when I was…",
+ ex:["Last year, I completed a six-month internship.","I compared the files, corrected the settings and repeated the analysis."],
+ trap:"Если в прошлом названо время (last year, ago, in 2025, when…) — только Past Simple. «Last year I have completed» — ошибка из скрипта.",
+ tl:[["dot",100,"last year"]]},
+{code:"PC",name:"Past Continuous",form:"I was working · they were working",
+ use:["процесс в конкретный момент прошлого","фон, на котором что-то случилось (прерывается Past Simple)"],
+ markers:"while, when, at 10 a.m. yesterday",
+ ex:["While I was analysing the data, I noticed an error.","At 10 a.m. yesterday, we were having a client call."],
+ trap:"Цепочку законченных действий не ставь в Continuous: I prepared the slides and sent them (не was preparing).",
+ tl:[["wave",55,150],["dot",112,"бац!"],["lbl",100,"процесс-фон"]]},
+{code:"PP",name:"Present Perfect",form:"I have worked · she has done",
+ use:["опыт без указания когда (I have worked with…)","результат важен сейчас (I've just updated my portfolio.)","период ещё не закончился: this year, so far, since, for"],
+ markers:"ever, never, already, yet, just, so far, since, for, recently",
+ ex:["I have completed two internships.","So far this semester, I have conducted twelve interviews."],
+ trap:"В русском это прошедшее время, но если есть связь с «сейчас» — Present Perfect. Никогда с ago / last year. Вопрос «When…?» — Past Simple.",
+ tl:[["dot",110,"когда-то"],["bar",110,200,"опыт / результат сейчас",1]]},
+{code:"PPC",name:"Present Perfect Continuous",form:"I have been working",
+ use:["действие длится до сейчас (for / since, How long…?)","акцент на процессе или его видимом следе (Я устала, потому что весь день…)"],
+ markers:"for, since, all day, How long…?, lately",
+ ex:["I have been working on this redesign all morning.","I've been learning English since school."],
+ trap:"Если важно «сколько сделано» (three case studies) → Present Perfect Simple. Know / like / understand → тоже Simple: I've known her for two years.",
+ tl:[["wave",92,200],["lbl",146,"for / since … и до сих пор"]]},
+{code:"PAP",name:"Past Perfect",form:"I had worked · had done",
+ use:["случилось раньше другого момента в прошлом"],
+ markers:"already, before, by the time, after, when (с другим прошлым)",
+ ex:["When I joined the project, the team had already built the first prototype.","I realised that I had forgotten to attach the file."],
+ trap:"Нужен второй момент в прошлом. Если его нет — просто Past Simple.",
+ tl:[["dot",70,"1: had built"],["dot",145,"2: joined"]]},
+{code:"PAPC",name:"Past Perfect Continuous",form:"I had been working",
+ use:["длилось до какого-то момента в прошлом"],
+ markers:"by the time, for … before …",
+ ex:["By the time the report was submitted, the team had been working together for six months."],
+ trap:"Это то же, что Present Perfect Continuous, только точка отсчёта — в прошлом.",
+ tl:[["wave",35,135],["dot",135,"момент"],["lbl",85,"had been doing"]]},
+{code:"FUT",name:"Будущее: will · going to · Present Continuous · Future Perfect",form:"will do · am going to do · am doing · will have done",
+ use:["will — решение прямо сейчас, обещание, прогноз-мнение (I think / I'm sure)","going to — план уже есть или видно по признакам","Present Continuous — договорённость с датой и временем","Future Perfect — будет готово к моменту (By June I will have completed…)"],
+ markers:"tomorrow, next week, by June, in five years",
+ ex:["Sorry, I'll send it right away.","I'm going to start a UX course in March.","By June, I will have completed my degree."],
+ trap:"Расписание — Present Simple: The interview starts at 10.",
+ tl:[["dot",255,"will"],["bar",200,255,"going to: план уже есть",1]]}
+];
+
+/* Короткие правила для шага «Почему?» */
+const RULES = {
+ PRS:"факт, привычка или расписание",
+ PRC:"происходит сейчас или временно в этот период",
+ PS:"закончено, и время в прошлом известно (last, ago, in 2025, When…?)",
+ PC:"процесс-фон в момент прошлого",
+ PP:"опыт или результат к «сейчас», время не названо (ever, yet, just, so far, since)",
+ PPC:"процесс длится до сейчас, акцент на длительности",
+ PAP:"случилось раньше другого момента в прошлом",
+ PAPC:"длилось до момента в прошлом",
+ WILL:"решение прямо сейчас или прогноз-мнение",
+ GOING:"план уже есть или видно по признакам",
+ FPC:"договорённость на конкретное время",
+ FP:"будет завершено к моменту в будущем",
+ STAT:"глагол состояния (know, understand) — без Continuous"
+};
+
+/* Сравнения похожих времён — id совпадают с тегами слабых мест */
+const CMP = [
+{id:"ps_pp",title:"Past Simple или Present Perfect",
+ a:["Past Simple","Когда — известно, период закрыт","I completed an internship in 2025."],
+ b:["Present Perfect","Когда — неважно, важен опыт / результат сейчас","I have completed two internships."],
+ test:"Тест: можешь назвать «когда» в прошлом (или спрашиваешь When…?) → Past Simple. Связь с «сейчас» → Present Perfect."},
+{id:"pp_ppc",title:"Present Perfect или PP Continuous",
+ a:["Present Perfect","Сколько сделано / результат","I have written three case studies."],
+ b:["PP Continuous","Как долго / процесс","I have been writing case studies all week."],
+ test:"Тест: есть число или готовый результат → Simple. «How long», for/since + процесс → Continuous. Know / understand → всегда Simple."},
+{id:"ps_pc",title:"Past Simple или Past Continuous",
+ a:["Past Simple","Действие целиком, событие","The connection failed."],
+ b:["Past Continuous","Процесс-фон в момент прошлого","…while I was presenting my findings."],
+ test:"Тест: «что происходило, когда…» → Continuous. «Что случилось» и цепочка действий → Simple."},
+{id:"past_perf",title:"Past Simple или Past Perfect",
+ a:["Past Simple","Событие произошло при мне","When I arrived, the meeting started."],
+ b:["Past Perfect","Произошло раньше, до момента","When I arrived, the meeting had started."],
+ test:"Тест: есть два момента в прошлом, и нужно показать, что одно было раньше → Past Perfect."},
+{id:"future",title:"will · going to · Present Continuous",
+ a:["will","Решаю прямо сейчас / прогноз","Sorry — I'll send it right away."],
+ b:["going to / Present Cont.","План уже есть / договорённость","I'm going to apply. I'm meeting her at 3."],
+ test:"Тест: решение рождается в момент речи → will. Решила заранее → going to. Есть время в календаре → Present Continuous."},
+{id:"pres",title:"Present Simple или Present Continuous",
+ a:["Present Simple","Постоянно, регулярно","I work at an engineering company."],
+ b:["Present Continuous","Сейчас, временно","I'm working on a robotics project at the moment."],
+ test:"Тест: «обычно / всегда / каждый» → Simple. «Сейчас / в этом семестре» → Continuous. Глаголы состояния → Simple."}
+];
+
+/* Тренажёр времён. Варианты перемешиваются при показе; a — индекс правильного. */
+const TEX = [
+{id:"t01",tag:"ps_pp",s:"Last year, I ___ a six-month internship at a research institute.",o:["have completed","completed"],a:1,t:"PS",why:"«Last year» — конкретное время в прошлом, с ним Present Perfect невозможен. Это ошибка из скрипта (Unit 2, Ex. 5)."},
+{id:"t02",tag:"ps_pp",s:"I ___ with Figma since my second year, and I still use it every week.",o:["worked","have worked"],a:1,t:"PP",why:"since + до сих пор → Present Perfect. Past Simple значил бы, что ты больше не работаешь с Figma."},
+{id:"t03",tag:"ps_pp",s:"So far this semester, I ___ twelve user interviews.",o:["conducted","have conducted"],a:1,t:"PP",why:"so far / this semester — период ещё не закончился."},
+{id:"t04",tag:"ps_pp",s:"When I lived in Chelyabinsk, I ___ for a student magazine.",o:["have written","wrote"],a:1,t:"PS",why:"«When I lived…» — закрытый период в прошлом."},
+{id:"t05",tag:"ps_pp",s:"___ you ever ___ in an international team?",o:["Did … work","Have … worked"],a:1,t:"PP",why:"ever — опыт за всю жизнь до сейчас."},
+{id:"t06",tag:"ps_pp",s:"I ___ my bachelor's thesis yet.",o:["didn't finish","haven't finished"],a:1,t:"PP",why:"yet — «ещё не» к текущему моменту."},
+{id:"t07",tag:"ps_pp",s:"We ___ the first prototype two weeks ago.",o:["have tested","tested"],a:1,t:"PS",why:"ago — всегда Past Simple."},
+{id:"t08",tag:"ps_pp",s:"My supervisor ___ very satisfied when the project ended last spring.",o:["has been","was"],a:1,t:"PS",why:"last spring — время закрыто."},
+{id:"t09",tag:"ps_pp",s:"I ___ just ___ my portfolio, so I can send you the new link.",o:["did … update","have … updated"],a:1,t:"PP",why:"just + результат сейчас (новая ссылка уже есть)."},
+{id:"t10",tag:"ps_pp",s:"In 2025, I ___ my first usability test.",o:["have run","ran"],a:1,t:"PS",why:"In 2025 — конкретный год."},
+{id:"t11",tag:"ps_pp",s:"I ___ never ___ a budget, but I have planned project schedules.",o:["did … manage","have … managed"],a:1,t:"PP",why:"never — опыт за всю жизнь (Unit 3: Have you ever managed a budget?)."},
+{id:"t12",tag:"ps_pp",s:"This is the first time I ___ a job interview in English.",o:["do","have done"],a:1,t:"PP",why:"После «This is the first time» — Present Perfect."},
+{id:"t13",tag:"ps_pp",s:"Over the last few months, I ___ my presentation skills considerably.",o:["improved","have improved"],a:1,t:"PP",why:"over the last few months — период до сейчас."},
+{id:"t14",tag:"ps_pp",s:"When ___ you start working there?",o:["have","did"],a:1,t:"PS",why:"Вопрос When…? — всегда Past Simple."},
+{id:"t15",tag:"ps_pp",s:"My previous role ___ recruiting participants and analysing results.",o:["has involved","involved"],a:1,t:"PS",why:"previous role — работа закончилась."},
+{id:"t16",tag:"pp_ppc",s:"I ___ on this redesign all morning — that's why I look so tired.",o:["have worked","have been working"],a:1,t:"PPC",why:"Процесс + его видимый след сейчас → Continuous."},
+{id:"t17",tag:"pp_ppc",s:"I ___ three case studies for my portfolio.",o:["have been writing","have written"],a:1,t:"PP",why:"Сколько сделано (три штуки) → Present Perfect Simple."},
+{id:"t18",tag:"pp_ppc",s:"How long ___ you ___ English?",o:["have … learned","have … been learning"],a:1,t:"PPC",why:"How long + длящийся процесс → PP Continuous."},
+{id:"t19",tag:"pp_ppc",s:"I ___ Philipp for about two months.",o:["have been knowing","have known"],a:1,t:"STAT",why:"know — глагол состояния, в Continuous не бывает."},
+{id:"t20",tag:"pp_ppc",s:"She ___ the report — it's on your desk now.",o:["has been finishing","has finished"],a:1,t:"PP",why:"Результат готов → Simple."},
+{id:"t21",tag:"pp_ppc",s:"I ___ for an answer from the recruiter since Monday.",o:["have waited","have been waiting"],a:1,t:"PPC",why:"since + ожидание продолжается сейчас → Continuous."},
+{id:"t22",tag:"ps_pc",s:"While I ___ the data, I noticed an error in the import.",o:["analysed","was analysing"],a:1,t:"PC",why:"While + процесс-фон, на котором случилось событие."},
+{id:"t23",tag:"ps_pc",s:"The connection ___ while I was presenting my findings.",o:["was failing","failed"],a:1,t:"PS",why:"Короткое событие прерывает процесс → Past Simple."},
+{id:"t24",tag:"ps_pc",s:"At 10 a.m. yesterday, we ___ a call with the client.",o:["had","were having"],a:1,t:"PC",why:"В конкретный момент прошлого шёл процесс."},
+{id:"t25",tag:"ps_pc",s:"I ___ the slides, checked the figures and sent them to the team.",o:["was preparing","prepared"],a:1,t:"PS",why:"Цепочка законченных действий (как в STAR) → Past Simple."},
+{id:"t26",tag:"past_perf",s:"By the time the final report was submitted, the team ___ together for almost six months.",o:["worked","had been working"],a:1,t:"PAPC",why:"Длилось до момента в прошлом (By the time…). Пример из Unit 1."},
+{id:"t27",tag:"past_perf",s:"When I joined the project, the team ___ already ___ the first prototype.",o:["has … built","had … built"],a:1,t:"PAP",why:"Сначала построили, потом пришла ты → had built."},
+{id:"t28",tag:"past_perf",s:"I suddenly realised that I ___ to attach the file.",o:["forgot","had forgotten"],a:1,t:"PAP",why:"Забыла раньше, чем поняла."},
+{id:"t29",tag:"past_perf",s:"She was nervous because she ___ never ___ an online interview before.",o:["has … had","had … had"],a:1,t:"PAP",why:"Опыт до момента в прошлом → Past Perfect."},
+{id:"t30",tag:"past_perf",s:"After we ___ all the feedback, we revised the design.",o:["have collected","had collected"],a:1,t:"PAP",why:"Сначала собрали, потом переделали. Past Simple (collected) после after тоже допустим, а Present Perfect — нет."},
+{id:"t31",tag:"future",s:"— The attachment is missing. — Oh, sorry! I ___ send it right away.",o:["'m going to","'ll"],a:1,t:"WILL",why:"Решение принято прямо сейчас → will."},
+{id:"t32",tag:"future",s:"I ___ start a UX course in March — I've already registered.",o:["will","am going to"],a:1,t:"GOING",why:"План уже есть → going to."},
+{id:"t33",tag:"future",s:"I ___ my supervisor on Thursday at 3 — it's in the calendar.",o:["will meet","am meeting"],a:1,t:"FPC",why:"Договорённость на время → Present Continuous."},
+{id:"t34",tag:"future",s:"By June, I ___ my bachelor's degree.",o:["will complete","will have completed"],a:1,t:"FP",why:"By + момент в будущем → Future Perfect."},
+{id:"t35",tag:"future",s:"Look at the schedule — we ___ miss the deadline.",o:["will","are going to"],a:1,t:"GOING",why:"Видно по признакам → going to."},
+{id:"t36",tag:"future",s:"I'm sure you ___ the workshop useful.",o:["are finding","will find"],a:1,t:"WILL",why:"Прогноз-мнение (I'm sure, I think) → will."},
+{id:"t37",tag:"pres",s:"I usually ___ my tasks at the start of each week.",o:["am prioritising","prioritise"],a:1,t:"PRS",why:"usually — привычка."},
+{id:"t38",tag:"pres",s:"This semester, I ___ a course in business English.",o:["take","am taking"],a:1,t:"PRC",why:"this semester — временный период."},
+{id:"t39",tag:"pres",s:"The team ___ every Monday at 9.",o:["is meeting","meets"],a:1,t:"PRS",why:"every Monday — регулярно."},
+{id:"t40",tag:"pres",s:"I ___ what you mean.",o:["am understanding","understand"],a:1,t:"STAT",why:"understand — глагол состояния."},
+{id:"t41",tag:"pres",s:"At the moment, I ___ on an internal robotics project.",o:["work","am working"],a:1,t:"PRC",why:"at the moment — сейчас, временно."},
+{id:"t42",tag:"pres",s:"The interview ___ at 10:00 on 28 January.",o:["will be starting","starts"],a:1,t:"PRS",why:"Расписание → Present Simple, даже про будущее."}
+];
+
+/* ---------- Говорение ---------- */
+const FRAMES = {
+ intro:{name:"Рассказ о себе",steps:["Сейчас: кто ты и чем занимаешься","Опыт: 1–2 факта по теме вакансии","Будущее: куда хочешь расти","Fit: почему именно эта позиция · 60–90 с"],
+  ph:["I'm currently completing my bachelor's degree in …","Alongside my studies, I work as …","During …, I became particularly interested in …","That experience confirmed that I would like to …","I'm therefore particularly interested in this position because …"]},
+ motiv:{name:"Мотивация",steps:["Роль: что конкретно интересно в работе","Компания: один конкретный факт о ней","Вклад: что ты можешь дать, а не только получить"],
+  ph:["I'm particularly interested in this position because it combines … with …","I was especially interested in your recent …","This position closely aligns with my background in …","I believe I could contribute …"]},
+ star:{name:"STAR",steps:["S — ситуация, одна фраза","T — твоя задача","A — твои действия: I, а не we (самая длинная часть)","R — результат + чему научилась"],
+  ph:["A situation that comes to mind is …","I was responsible for …","My first step was to …","Having identified the problem, I …","Rather than …, I decided to …","As a result, …","What I learned from this experience was …"]},
+ strength:{name:"Сильная сторона",steps:["Сильная сторона","Доказательство: конкретный пример","Почему это важно для этой роли"],
+  ph:["One of my main strengths is …","For example, during …, I …","I think that would be particularly useful in this position because …"]},
+ weak:{name:"Слабая сторона",steps:["Реальное ограничение — не «перфекционизм» и не ключевое требование работы","Контекст: где это мешало","Что ты с этим делаешь","Прогресс сейчас"],
+  ph:["Earlier in my studies, I sometimes …","I realised that this was not always …","I now …","This has helped me become considerably more …"]},
+ situ:{name:"Ситуационный",steps:["Если нужно — уточни вопрос","Шаги: что сделаешь сначала, что потом","Почему так: приоритеты, общение","Короткий пример из опыта"],
+  ph:["My first step would be to …","I would then …","In a similar situation, I …","Could you clarify whether …?"]},
+ tech:{name:"«Не знаю» профессионально",steps:["Честно: напрямую не делала","Что похожего уже умеешь","Как быстро освоишь — без выдуманного опыта"],
+  ph:["I haven't … directly yet, but …","My experience with … is quite similar because …","I would be confident learning … if it were required."]},
+ future:{name:"Планы",steps:["Направление и навыки, а не должность любой ценой","Связь с этой компанией","Как планируешь расти"],
+  ph:["In five years, I would like to …","I see this position as an important step towards …","I'd like to develop expertise in …"]},
+ salary:{name:"Зарплата",steps:["Если диапазон указан — сошлись на него","Если нет — вежливо спроси или назови исследованный диапазон","Покажи гибкость: важен весь пакет"],
+  ph:["Could you tell me what range you have in mind for this position?","Based on my research into similar roles in Dresden, I would expect …","I'm open to discussing this, as the overall package matters to me."]},
+ close:{name:"Вопросы работодателю",steps:["2–3 вопроса о работе, команде, критериях успеха","Не начинай с зарплаты и отпуска","Уточни следующий этап и поблагодари"],
+  ph:["Could you tell me more about the team I would be working with?","How would success in this position typically be evaluated?","Could you let me know what the next stage of the process will be?","Thank you for taking the time to speak with me today."]}
+};
+
+const QS = [
+{id:"q_about",f:"intro",q:"Tell me about yourself.",ru:"Расскажите о себе.",
+ model:"I'm currently completing my bachelor's degree in Media Research at TU Dresden, with a minor in media informatics. Alongside my studies, I work as a working student at an engineering company, where I support a software team on an internal robotics project, mainly with frontend and integration tasks. That experience showed me how much I enjoy making complex systems easier for people to use. I would now like to develop this further in UX design, which is why this position appeals to me."},
+{id:"q_why_pos",f:"motiv",q:"Why are you interested in this position?",ru:"Почему вас интересует эта позиция?",
+ model:"I'm particularly interested in this position because it combines user research with hands-on design work. In my studies, I have conducted surveys and analysed how people use media, and at work I've seen how small interface problems can slow down a whole team. This role would allow me to bring both perspectives together. I was also interested in your recent redesign of …, because it shows that you base design decisions on user data."},
+{id:"q_why_us",f:"motiv",q:"Why do you want to work for our organisation?",ru:"Почему вы хотите работать именно у нас?"},
+{id:"q_team",f:"star",q:"Tell me about a time you worked successfully in a team.",ru:"Расскажите о случае, когда вы успешно работали в команде.",
+ model:"A situation that comes to mind is a group research project in my second year. Five of us had three weeks to collect survey data and present the results. Halfway through, we realised that part of the data was incomplete. I proposed dividing the remaining work into clearly defined tasks, created a shared schedule and contacted the missing participants myself. As a result, we finished on time and received a high grade. What I learned was how much clear responsibilities help when you work under time pressure."},
+{id:"q_conflict",f:"star",q:"Describe a disagreement you had within a team. How did you handle it?",ru:"Опишите разногласие в команде. Как вы с ним справились?"},
+{id:"q_problem",f:"star",q:"Tell me about a time you solved an unexpected problem.",ru:"Расскажите, как вы решили неожиданную проблему."},
+{id:"q_proud",f:"star",q:"Tell me about a project you are particularly proud of.",ru:"Расскажите о проекте, которым вы особенно гордитесь."},
+{id:"q_failure",f:"star",q:"Tell me about a failure. What did you learn from it?",ru:"Расскажите о неудаче. Чему она вас научила?"},
+{id:"q_diverse",f:"star",q:"Tell me about a time you worked with people from different backgrounds.",ru:"Расскажите о работе с людьми разного происхождения и опыта."},
+{id:"q_strength",f:"strength",q:"What would you say is one of your main strengths?",ru:"Какая у вас одна из главных сильных сторон?",
+ model:"One of my main strengths is explaining technical information clearly. In my current job, I work between engineers and colleagues without a technical background, so I've learned to turn technical details into simple language. For example, I recently summarised a complex system update for the wider team in a short visual overview. I think that would be particularly useful in this position, because UX designers constantly need to communicate with developers and stakeholders."},
+{id:"q_weak",f:"weak",q:"What would you say is one of your main weaknesses?",ru:"Какая у вас главная слабая сторона?",
+ model:"Earlier in my studies, I found it difficult to speak spontaneously in English, especially in larger groups. Because this matters in an international team, I enrolled in a business English course and I deliberately practise answering questions aloud. I still prepare carefully, but I'm now considerably more confident speaking without notes."},
+{id:"q_friend",f:"strength",q:"How do you think a professor who knows you well would describe you?",ru:"Как бы вас описал профессор, который хорошо вас знает?"},
+{id:"q_why_you",f:"strength",q:"Why should we choose you rather than another candidate?",ru:"Почему мы должны выбрать вас, а не другого кандидата?"},
+{id:"q_pressure",f:"situ",q:"How do you work under pressure?",ru:"Как вы работаете в условиях давления?"},
+{id:"q_deadlines",f:"situ",q:"How would you deal with two important deadlines falling on the same day?",ru:"Что вы сделаете, если два важных дедлайна выпадут на один день?"},
+{id:"q_budget",f:"tech",q:"Have you ever managed a budget?",ru:"Вы когда-нибудь управляли бюджетом?",
+ model:"I haven't managed a budget directly yet. However, I have planned schedules and resources for student projects, so I'm used to keeping track of limits and priorities. I would be confident learning budget management if it were required for the position."},
+{id:"q_5y",f:"future",q:"Where do you see yourself professionally in five years?",ru:"Где вы видите себя профессионально через пять лет?"},
+{id:"q_salary",f:"salary",q:"What are your salary expectations?",ru:"Каковы ваши ожидания по зарплате?"},
+{id:"q_questions",f:"close",q:"Do you have any questions for us?",ru:"У вас есть к нам вопросы?",
+ model:"Yes, thank you. What would be the main priorities for the person taking on this role during the first few months? And how would you describe the way the team works together? Finally, could you let me know what the next stage of the process will be?"}
+];
+
+/* Тексты для пересказа — написаны по темам Unit 2–3 */
+const RETELL = [
+{id:"r_ai",title:"Когда резюме читает программа",
+ text:"Many organisations now use applicant-tracking systems to filter applications before a recruiter ever sees them. These systems compare your CV with the job description and rank candidates according to how well the keywords match. As a result, a well-qualified applicant can be rejected simply because the wording does not reflect the advertisement. The advice is not to let AI write your application from scratch, since recruiters increasingly recognise generic, machine-produced text. Instead, write your own draft first and then use AI as a finishing tool: to check which relevant keywords are missing and to make your sentences clearer and more concise.",
+ keys:["applicant-tracking systems","keywords","job description","as a result","from scratch","a finishing tool","concise"],
+ qs:["Why can a well-qualified candidate be rejected?","How should you use AI when you apply for a job?"]},
+{id:"r_intro",title:"Представиться за 20 секунд",
+ text:"A short introduction works best when it focuses on what you can do for others rather than on a list of qualifications. Instead of saying that you have a degree in media research, you might say that you help teams understand how people actually use their products. Such a sentence can serve as the opening of a longer answer to the question “Tell me about yourself”. You then develop it in four steps: your current situation, your relevant experience, the direction you would like to take, and the reason why this position fits. The whole answer should take about one to one and a half minutes.",
+ keys:["rather than","qualifications","serve as","current situation","relevant experience","the direction","fits"],
+ qs:["What should a short introduction focus on?","What are the four steps of a longer answer?"]},
+{id:"r_fail",title:"Почему кандидаты проваливают собеседования",
+ text:"Candidates often fail not because they lack skills but because they are poorly prepared. They put a great deal of effort into their CV and then neglect to think about what the interviewer actually needs. Another common mistake is focusing on what they want from the employer, such as money, status or career prospects, instead of what they can offer. Some candidates also volunteer negative information that nobody asked for, for example by starting a sentence with “Although I don't have…”. Finally, nervous speakers may sound less convincing, which is why practising answers aloud makes such a difference.",
+ keys:["lack skills","poorly prepared","neglect","what they can offer","volunteer negative information","convincing","practising aloud"],
+ qs:["Name two reasons why candidates fail.","What does it mean to “volunteer negative information”?"]},
+{id:"r_online",title:"Онлайн-собеседование",
+ text:"An online interview deserves the same preparation as a face-to-face one. Check your internet connection, camera and microphone in advance, and open the interview link well before the start in case new software needs to be installed. Make sure your device is charged, notifications are switched off and nobody will disturb you. During the interview, look at the camera rather than at your own image, and let the interviewer finish each question before you answer. Finally, have a backup contact ready in case the connection fails.",
+ keys:["face-to-face","in advance","well before the start","switched off","rather than","finish each question","backup contact"],
+ qs:["What should you check before an online interview?","Give Mia two pieces of advice starting with “She should have…”."]}
+];
+
+/* Ролевые диалоги: реплики интервьюера + подсказка, что делать */
+const ROLEPLAYS = [
+{id:"rp_first",title:"Первое собеседование (UX-позиция)",desc:"Классический порядок вопросов, как на экзамене. Включи запись на весь диалог.",
+ lines:[
+  ["Good morning, Anna. Thanks for coming in. Did you find us easily?","Коротко ответь и поблагодари за приглашение."],
+  ["Great. So, to start with, could you tell me a little about yourself?","Present → Past → Future → Fit, около минуты."],
+  ["And why are you interested in this particular position?","Роль + компания + твой вклад."],
+  ["Tell me about a time you had to deal with a difficult team situation.","STAR, и главное — что сделала ты (I)."],
+  ["What would you say is one of your main weaknesses?","Реальное ограничение + что ты с ним делаешь."],
+  ["Thank you. Do you have any questions for us?","2 вопроса + уточни следующий этап."],
+  ["Thank you for your time, Anna. We'll be in touch within two weeks.","Поблагодари и попрощайся."]],
+ extra:["sp_structure","Задала вопросы в конце и уточнила следующий этап"]},
+{id:"rp_tough",title:"Сложные вопросы",desc:"Неожиданные вопросы. Цель — спокойно, честно и без оправданий.",
+ lines:[
+  ["Have you ever managed a budget?","Честно «нет» + перенос навыков."],
+  ["Why should we choose you rather than another candidate?","Сильная сторона → доказательство → вклад."],
+  ["Tell me about a failure.","Коротко, без драмы: что поняла и что изменила."],
+  ["What are your salary expectations?","Спроси диапазон или назови исследованный."],
+  ["Where do you see yourself in five years?","Направление и связь с этой компанией."]]},
+{id:"rp_video",title:"Видео-интервью с ИИ (pre-screen)",desc:"Экран не реагирует и не задаёт уточнений. На ответ — до 2 минут, лучше 1–1,5.",
+ lines:[
+  ["What makes you unique?","Одна конкретная сильная сторона + пример."],
+  ["Why are you the right fit for the role?","Ключевые слова из вакансии + доказательства."],
+  ["How does your skillset match the position?","2–3 навыка → где ты их применяла."]]}
+];
+
+/* Чек-лист самопроверки — по критериям экзамена (Course Expectations + Oral Assessment Sheet) */
+const CHECK_IQ = [
+ ["sp_structure","Ответила по каркасу и именно на заданный вопрос"],
+ ["sp_evidence","Был конкретный пример и что сделала именно я (I, а не we)"],
+ ["sp_register","Деловой стиль: без stuff, loads of, kinda, awesome"],
+ ["sp_tenses","Времена: закрытое прошлое — Past Simple, опыт до сейчас — Present Perfect"],
+ ["sp_fluency","Говорила без долгих пауз и уложилась примерно в 2 минуты"]
+];
+
+const WEAK_NAMES = {
+ ps_pp:"Past Simple или Present Perfect", pp_ppc:"Present Perfect или PP Continuous", ps_pc:"Past Simple или Past Continuous",
+ past_perf:"Past Perfect", future:"Будущее: will / going to / Pres. Cont.", pres:"Present Simple или Continuous",
+ v_u1:"Лексика Unit 1: навыки и коллокации", v_u2:"Лексика Unit 2: сопроводительное письмо", v_u3:"Лексика Unit 3: собеседование",
+ sp_structure:"Говорение: структура ответа", sp_evidence:"Говорение: конкретные примеры (I)", sp_register:"Говорение: деловой стиль",
+ sp_tenses:"Говорение: времена в рассказе", sp_fluency:"Говорение: беглость", sp_retell:"Пересказ: ключевые фразы"
+};
+
+/* ===================== ЛОГИКА ===================== */
+const APP_VERSION = "v1";
+const KEY = "annaC1";                 /* ключ хранения — НЕ МЕНЯТЬ */
+const ORAL_EXAM = "2027-01-28", WRITTEN_EXAM = "2027-02-01";
+const INT = [0,1,3,7,14,30,60];        /* интервалы повторений, дни */
+const NEW_PER_DAY = 6;
+
+/* ---------- утилиты ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const z2 = n=>String(n).padStart(2,"0");
+const ymd = d=>d.getFullYear()+"-"+z2(d.getMonth()+1)+"-"+z2(d.getDate());
+const today = ()=>ymd(new Date());
+function parseD(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);}
+function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d);}
+function daysBetween(a,b){return Math.round((parseD(b)-parseD(a))/864e5);}
+function weekDays(){const t=new Date();const dow=(t.getDay()+6)%7;return [...Array(7)].map((_,i)=>ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-dow+i)));}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+function wpick(items,wf){const ws=items.map(wf);const tot=ws.reduce((a,b)=>a+b,0);if(!tot)return pick(items);let r=Math.random()*tot;for(let i=0;i<items.length;i++){r-=ws[i];if(r<=0)return items[i];}return items[items.length-1];}
+const norm = s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim();
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------- данные ---------- */
+const VOCAB = VOCAB_RAW.map(([id,u,en,ru,ex])=>{
+  const m = ex.match(/\[([^\]]+)\]/);
+  return {id,u,en,ru,ex,ans:m?m[1].split("|"):[],plain:ex.replace(/\[([^\]]+)\]/g,(_,a)=>a.split("|")[0])};
+});
+const VBY = Object.fromEntries(VOCAB.map(v=>[v.id,v]));
+const TBY = Object.fromEntries(TEX.map(t=>[t.id,t]));
+const QBY = Object.fromEntries(QS.map(q=>[q.id,q]));
+const RBY = Object.fromEntries(RETELL.map(r=>[r.id,r]));
+const PBY = Object.fromEntries(ROLEPLAYS.map(r=>[r.id,r]));
+
+/* ---------- состояние ---------- */
+function defaults(){return {schema:1,goal:4,voice:"en-GB",rate:0.9,srs:{},newLog:{},weak:{},days:[],speak:{},tex:{},spTurn:0,cards:0};}
+function load(){
+  let d = defaults();
+  try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); if(o&&typeof o==="object") d=Object.assign(d,o);}}catch(e){}
+  return d;
+}
+let S = load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("Не получилось сохранить прогресс");}}
+
+/* ---------- интервальные повторения ---------- */
+const sk = (id,s)=>id+"|"+s;
+const card = (id,s)=>S.srs[sk(id,s)];
+function introduce(id){
+  if(!card(id,"rec")) S.srs[sk(id,"rec")]={b:0,due:today(),n:0,w:0};
+  const t=today(); S.newLog={[t]:(S.newLog[t]||0)+1};
+}
+function grade(id,s,res){ /* res: 2 = легко/верно, 1 = с трудом, 0 = ошибка */
+  const c = card(id,s); if(!c) return;
+  c.n++;
+  if(res===2){c.b=Math.min(c.b+1,INT.length-1); c.due=addDays(today(),INT[c.b]);}
+  else if(res===1){c.due=addDays(today(),1);}
+  else {c.w++; c.b=Math.max(0,c.b-2); c.due=addDays(today(),0);}
+  if(s==="rec"&&c.b>=2&&!card(id,"rem")) S.srs[sk(id,"rem")]={b:0,due:today(),n:0,w:0};
+  if(s==="rem"&&c.b>=2&&!card(id,"say")) S.srs[sk(id,"say")]={b:0,due:today(),n:0,w:0};
+  markWeak("v_u"+VBY[id].u, res>0);
+  save();
+}
+function dueList(unit){
+  const t=today();
+  return Object.entries(S.srs).map(([k,c])=>{const [id,s]=k.split("|");return {id,s,...c};})
+    .filter(c=>VBY[c.id]&&c.due<=t&&(!unit||VBY[c.id].u===unit))
+    .sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:a.b-b.b);
+}
+
+/* ---------- слабые места ---------- */
+function markWeak(tag,ok){const w=S.weak[tag]||(S.weak[tag]={e:0,o:0,last:""}); ok?w.o++:w.e++; w.last=today();}
+function weakScore(tag){const w=S.weak[tag]; return w? w.e/(w.e+w.o+1) : 0;}
+function weakList(){
+  return Object.entries(S.weak).filter(([t,w])=>WEAK_NAMES[t]&&w.e>0)
+    .map(([t,w])=>({t,...w,score:w.e-0.5*w.o})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+}
+
+/* ---------- озвучка ---------- */
+let voices=[];
+function loadVoices(){ if("speechSynthesis" in window) voices=speechSynthesis.getVoices(); }
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function pickVoice(){
+  const want=S.voice; const pref=voices.filter(v=>v.lang&&v.lang.replace("_","-").toLowerCase()===want.toLowerCase());
+  const good=pref.find(v=>/premium|enhanced|natural|siri/i.test(v.name))||pref[0];
+  return good||voices.find(v=>/^en/i.test(v.lang))||null;
+}
+function say(text,rate){
+  if(!("speechSynthesis" in window)){toast("Озвучка недоступна в этом браузере");return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/…/g,", "));
+  const v=pickVoice(); if(v) u.voice=v; u.lang=S.voice; u.rate=rate||S.rate;
+  speechSynthesis.speak(u);
+  return u;
+}
+const ttsBtn = t=>`<button class="tts" data-say="${esc(t)}" aria-label="Озвучить">🔊</button>`;
+function bindTTS(root){ $$(".tts",root).forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say);}); }
+
+/* ---------- запись голоса и распознавание ---------- */
+let MR=null, MSTREAM=null, ASR=null;
+async function recStart(){
+  MSTREAM = await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime = window.MediaRecorder && MediaRecorder.isTypeSupported && (MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"");
+  MR = new MediaRecorder(MSTREAM, mime?{mimeType:mime}:undefined);
+  MR._chunks=[]; MR.ondataavailable=e=>{if(e.data&&e.data.size)MR._chunks.push(e.data);}; MR.start();
+}
+function recStop(){
+  return new Promise(res=>{
+    if(!MR){res(null);return;}
+    const mr=MR;
+    mr.onstop=()=>{const blob=new Blob(mr._chunks,{type:mr.mimeType||"audio/mp4"}); releaseMic(); res(URL.createObjectURL(blob));};
+    try{mr.stop();}catch(e){releaseMic();res(null);}
+    MR=null;
+  });
+}
+function releaseMic(){ if(MSTREAM){MSTREAM.getTracks().forEach(t=>t.stop()); MSTREAM=null;} }
+const asrSupported = ()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function asrStart(onText,onEnd){
+  let ended=false; const fin=err=>{if(ended)return; ended=true; ASR=null; onEnd(err);};
+  try{
+    const R = new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+    R.lang=S.voice; R.interimResults=true; R.continuous=true; R.maxAlternatives=1;
+    R.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+" ";onText(t.trim());};
+    R.onerror=e=>fin(e.error||"error"); R.onend=()=>fin(null);
+    R.start(); ASR=R; return R;
+  }catch(e){ fin("unsupported"); return null; }
+}
+function stopMedia(){
+  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+  if(MR){ try{MR.stop();}catch(e){} MR=null; } releaseMic();
+  if(ASR){ try{ASR.abort();}catch(e){} ASR=null; }
+  clearInterval(stopMedia._think);
+}
+function voiceHTML(){
+  return `<div class="voice">
+   <div class="row"><button class="btn rec" data-v="rec">● Записать голос</button>${asrSupported()?`<button class="btn" data-v="asr">🎙 Расшифровать речь</button>`:""}</div>
+   <div class="vstat muted small"></div><audio controls class="hidden"></audio><div class="transcript hidden"></div></div>`;
+}
+function bindVoice(root,onDone){
+  const st=$(".vstat",root), au=$("audio",root), tr=$(".transcript",root), br=$('[data-v="rec"]',root), ba=$('[data-v="asr"]',root);
+  let on=false, text="";
+  br.onclick=async()=>{
+    if(!on){
+      try{ await recStart(); on=true; br.textContent="■ Стоп"; br.classList.add("on"); st.textContent="Идёт запись… говори."; if(ba)ba.disabled=true; }
+      catch(e){ st.textContent="Микрофон недоступен. Ответь вслух и оцени себя сама."; onDone&&onDone(""); }
+    } else {
+      const url=await recStop(); on=false; br.textContent="● Записать ещё раз"; br.classList.remove("on"); if(ba)ba.disabled=false;
+      if(url){au.src=url; au.classList.remove("hidden"); st.textContent="Послушай себя — так тебя слышит интервьюер.";}
+      onDone&&onDone(text);
+    }
+  };
+  if(ba) ba.onclick=()=>{
+    if(ASR){ try{ASR.stop();}catch(e){} return; }
+    text=""; tr.classList.remove("hidden"); tr.textContent="Слушаю…"; ba.textContent="■ Стоп"; br.disabled=true;
+    asrStart(t=>{text=t; tr.textContent=t;}, err=>{
+      ba.textContent="🎙 Расшифровать речь"; br.disabled=false;
+      if(err&&err!=="aborted"&&!text){ tr.classList.add("hidden"); st.textContent="Распознавание не сработало — оцени себя сама."; }
+      onDone&&onDone(text);
+    });
+  };
+  return {get text(){return text;}};
+}
+
+/* ---------- таймлайн ---------- */
+function tl(spec){
+  const W=300,H=66,Y=36,NOW=200;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="tl" role="img" aria-label="таймлайн"><line x1="6" y1="${Y}" x2="290" y2="${Y}" class="ax"/><polygon points="290,${Y-4} 298,${Y} 290,${Y+4}" class="axh"/><line x1="${NOW}" y1="12" x2="${NOW}" y2="${H-12}" class="now"/><text x="${NOW}" y="9" class="lb" text-anchor="middle">сейчас</text><text x="6" y="${H-1}" class="lb">прошлое</text><text x="296" y="${H-1}" class="lb" text-anchor="end">будущее</text>`;
+  for(const m of spec){
+    if(m[0]==="dot") s+=`<circle cx="${m[1]}" cy="${Y}" r="5.5" class="mk"/>`+(m[2]?`<text x="${m[1]}" y="${Y-10}" class="lb2" text-anchor="middle">${m[2]}</text>`:"");
+    if(m[0]==="bar") s+=`<line x1="${m[1]}" y1="${Y}" x2="${m[2]}" y2="${Y}" class="bar${m[4]?" dash":""}"/>`+(m[3]?`<text x="${(m[1]+m[2])/2}" y="${Y+17}" class="lb2" text-anchor="middle">${m[3]}</text>`:"");
+    if(m[0]==="wave"){let p=`M${m[1]},${Y}`,up=true;for(let x=m[1];x+8<=m[2];x+=8){p+=` q4,${up?-8:8} 8,0`;up=!up;}s+=`<path d="${p}" class="wave"/>`;}
+    if(m[0]==="lbl") s+=`<text x="${m[1]}" y="${Y+17}" class="lb2" text-anchor="middle">${m[2]}</text>`;
+  }
+  return s+"</svg>";
+}
+
+/* ---------- модальное окно ---------- */
+function modal(html){
+  const m=$("#modal"); $("#modalBody").innerHTML=html; m.classList.add("open"); bindTTS(m);
+  $("#modalBody").scrollTop=0;
+}
+function closeModal(){ $("#modal").classList.remove("open"); try{speechSynthesis.cancel();}catch(e){} }
+function tenseHTML(T,open){
+  return `<details class="tense" ${open?"open":""}><summary><b>${esc(T.name)}</b><span class="muted small"> · ${esc(T.form)}</span></summary>
+  ${tl(T.tl)}<ul>${T.use.map(u=>`<li>${esc(u)}</li>`).join("")}</ul>
+  <p class="small"><b>Маркеры:</b> ${esc(T.markers)}</p>
+  ${T.ex.map(e=>`<p class="ex">${esc(e)} ${ttsBtn(e)}</p>`).join("")}
+  <p class="trap">⚠️ ${esc(T.trap)}</p></details>`;
+}
+function cmpHTML(C){
+  return `<div class="cmp"><h3>${esc(C.title)}</h3><div class="cmpgrid">
+   <div><b>${esc(C.a[0])}</b><p class="small">${esc(C.a[1])}</p><p class="ex">${esc(C.a[2])} ${ttsBtn(C.a[2])}</p></div>
+   <div><b>${esc(C.b[0])}</b><p class="small">${esc(C.b[1])}</p><p class="ex">${esc(C.b[2])} ${ttsBtn(C.b[2])}</p></div></div>
+   <p class="trap">💡 ${esc(C.test)}</p></div>`;
+}
+function openRule(tag,code){
+  const C=CMP.find(c=>c.id===tag); const T=TENSES.find(t=>t.code===code)||(code==="STAT"?TENSES[0]:null)||(["WILL","GOING","FPC","FP"].includes(code)?TENSES.find(t=>t.code==="FUT"):null);
+  modal((C?cmpHTML(C):"")+(T?tenseHTML(T,true):""));
+}
+
+/* ---------- сессия («Поехали») ---------- */
+let SES=null, TIMER=null;
+function pickTense(tag,exclude=[]){
+  const pool=TEX.filter(e=>(!tag||e.tag===tag)&&!exclude.includes(e.id));
+  if(!pool.length) return null;
+  const t=today();
+  return wpick(pool,e=>{const h=S.tex[e.id];let w=1+3*weakScore(e.tag)+(h?0:1);if(h&&h.ok===false)w+=1.5;if(h&&h.last===t)w*=0.15;return w;});
+}
+function pickSpeak(){
+  const order=["iq","iq","rt","iq","rp"]; const type=order[S.spTurn%order.length];
+  const pool = type==="iq"?QS:type==="rt"?RETELL:ROLEPLAYS;
+  const sorted=[...pool].sort((a,b)=>((S.speak[a.id]||{}).last||"")<((S.speak[b.id]||{}).last||"")?-1:1);
+  const fresh=sorted.filter(x=>!(S.speak[x.id]));
+  const item = fresh.length? (type==="iq"?fresh[0]:pick(fresh)) : sorted[0];
+  return {k:type,id:item.id};
+}
+function buildSession(){
+  const t=today(), cards=[];
+  const due=dueList();
+  const sayFirst=due.filter(c=>c.s==="say").slice(0,1), others=due.filter(c=>c.s!=="say");
+  [...others.slice(0,3-sayFirst.length),...sayFirst].forEach(c=>cards.push({k:c.s,id:c.id}));
+  const nNew=S.newLog[t]||0;
+  const fresh=VOCAB.filter(v=>!card(v.id,"rec"));
+  const want = due.length<2?2:1;
+  for(let i=0;i<want&&nNew+i<NEW_PER_DAY&&fresh[i];i++) cards.splice(Math.min(1,cards.length),0,{k:"new",id:fresh[i].id});
+  const ex=[]; let e=pickTense(); if(e){ex.push(e.id);cards.push({k:"tense",id:e.id});}
+  if(cards.length<5){e=pickTense(null,ex); if(e)cards.push({k:"tense",id:e.id});}
+  cards.push(pickSpeak());
+  return cards;
+}
+function startRun(cards,title){
+  stopMedia(); closeModal();
+  if(!cards.length){toast("Сейчас нечего тренировать");return;}
+  SES={cards,i:0,start:Date.now(),done:0,title:title||"Доза"};
+  setTab(null); renderCard();
+  clearInterval(TIMER); TIMER=setInterval(updTimer,1000);
+}
+function updTimer(){
+  const el=$("#rtimer"); if(!el||!SES) return;
+  const s=Math.floor((Date.now()-SES.start)/1000); el.textContent=Math.floor(s/60)+":"+z2(s%60);
+  if(s>=300) el.classList.add("over");
+}
+function runHeader(){
+  return `<div class="runbar"><button class="link" id="rend">✕ Закончить</button>
+   <div class="pdots">${SES.cards.map((_,i)=>`<i class="${i<SES.i?"d":i===SES.i?"c":""}"></i>`).join("")}</div>
+   <span id="rtimer" class="muted small">0:00</span></div>`;
+}
+function renderCard(){
+  if(SES.i>=SES.cards.length) return finishRun();
+  const c=SES.cards[SES.i];
+  VIEW.innerHTML=runHeader()+`<div id="cardbox"></div>`;
+  $("#rend").onclick=finishRun; updTimer();
+  const box=$("#cardbox");
+  try{ RENDER[c.k](box,c); }catch(err){ console.error(err); box.innerHTML=`<div class="card">Карточка не открылась. <button class="primary" id="skip">Дальше</button></div>`; $("#skip").onclick=next; }
+  bindTTS(box); window.scrollTo(0,0);
+}
+function next(){ stopMedia(); SES.i++; renderCard(); }
+function cardDone(){
+  SES.done++; S.cards++; const t=today();
+  if(!S.days.includes(t)){S.days.push(t); if(S.days.length>800)S.days=S.days.slice(-800);}
+  save();
+}
+function finishRun(){
+  stopMedia(); clearInterval(TIMER);
+  const s=Math.round((Date.now()-SES.start)/1000), done=SES.done;
+  const wk=weekDays().filter(d=>S.days.includes(d)).length;
+  VIEW.innerHTML=`<div class="card center">
+    <div class="big-emoji">${done?"✅":"👋"}</div>
+    <h2>${done?"Готово":"Ок, в другой раз"}</h2>
+    <p>${done?`Карточек: ${done} · ${Math.floor(s/60)} мин ${s%60} с`:"Ни одной карточки — день не засчитан."}</p>
+    ${done?`<p class="muted">Эта неделя: ${wk} из ${S.goal} дн.</p>`:""}
+    <button class="primary" id="more">Ещё доза</button><button class="btn wide" id="home">На главную</button></div>`;
+  $("#more").onclick=()=>startRun(buildSession());
+  $("#home").onclick=()=>setTab("home");
+  SES=null;
+}
+function fbNext(box,html){
+  const fb=$("#fb",box); fb.innerHTML=html+`<button class="primary" id="nx">Дальше →</button>`; bindTTS(fb);
+  const nx=$("#nx",fb); nx.onclick=next; nx.scrollIntoView({behavior:"smooth",block:"center"});
+  return fb;
+}
+const exHTML=(v,gap)=>esc(v.ex).replace(/\[([^\]]+)\]/,(_,a)=>gap?`<span class="gap">_____</span>`:`<b>${a.split("|")[0]}</b>`);
+
+/* ---------- карточки ---------- */
+const RENDER = {
+new(box,c){
+  const v=VBY[c.id];
+  box.innerHTML=`<div class="card"><div class="kicker">Новая фраза · Unit ${v.u}</div>
+   <div class="phrase">${esc(v.en)} ${ttsBtn(v.en)}</div><div class="ru">${esc(v.ru)}</div>
+   <p class="ex">${exHTML(v)} ${ttsBtn(v.plain)}</p>
+   <p class="muted small">Прочитай пример вслух один раз — этого хватит.</p>
+   <button class="primary" id="ok">Запомнила →</button></div>`;
+  $("#ok",box).onclick=()=>{introduce(v.id); cardDone(); next();};
+},
+rec(box,c){
+  const v=VBY[c.id];
+  const same=shuffle(VOCAB.filter(x=>x.id!==v.id&&x.u===v.u)).slice(0,3);
+  const opts=shuffle([v,...same]);
+  box.innerHTML=`<div class="card"><div class="kicker">Узнать · что это значит?</div>
+   <div class="phrase">${esc(v.en)} ${ttsBtn(v.en)}</div><p class="ex">${exHTML(v)}</p>
+   <div class="opts">${opts.map(o=>`<button class="opt" data-id="${o.id}">${esc(o.ru)}</button>`).join("")}</div><div id="fb"></div></div>`;
+  let done=false;
+  $$(".opt",box).forEach(b=>b.onclick=()=>{
+    if(done)return; done=true; const ok=b.dataset.id===v.id;
+    $$(".opt",box).forEach(x=>{x.disabled=true; if(x.dataset.id===v.id)x.classList.add("good");});
+    if(!ok) b.classList.add("bad");
+    grade(v.id,"rec",ok?2:0); cardDone();
+    fbNext(box, ok?`<p class="ok">✔ Верно</p>`:`<p class="err">✘ Правильно: ${esc(v.ru)}</p>`);
+  });
+},
+rem(box,c){
+  const v=VBY[c.id]; let hinted=false, res=null;
+  box.innerHTML=`<div class="card"><div class="kicker">Вспомнить · впиши пропуск</div>
+   <div class="ru">${esc(v.ru)}</div><p class="ex big">${exHTML(v,true)}</p>
+   <input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="слово…" enterkeyhint="done">
+   <div class="row"><button class="btn" id="hint">Подсказка</button><button class="primary" id="chk">Проверить</button></div><div id="fb"></div></div>`;
+  const inp=$("#ans",box);
+  $("#hint",box).onclick=()=>{hinted=true; const a=v.ans[0]; inp.placeholder=a[0]+"…  ("+a.length+" букв)"; inp.focus();};
+  const check=()=>{
+    if(res!==null)return;
+    const ok=v.ans.some(a=>norm(a)===norm(inp.value));
+    res= ok?(hinted?1:2):0; inp.disabled=true; $("#chk",box).disabled=true; $("#hint",box).disabled=true;
+    const fb=fbNext(box, ok?`<p class="ok">✔ ${hinted?"Верно, с подсказкой":"Верно"}</p><p class="ex">${exHTML(v)} ${ttsBtn(v.plain)}</p>`
+      :`<p class="err">✘ Правильно: <b>${esc(v.ans[0])}</b></p><p class="ex">${exHTML(v)} ${ttsBtn(v.plain)}</p><button class="btn" id="typo">Это опечатка — засчитать</button>`);
+    const ty=$("#typo",fb); if(ty) ty.onclick=()=>{res=2; ty.disabled=true; ty.textContent="Засчитано";};
+    $("#nx",fb).onclick=()=>{grade(v.id,"rem",res); cardDone(); next();};
+  };
+  $("#chk",box).onclick=check; inp.onkeydown=e=>{if(e.key==="Enter")check();};
+  setTimeout(()=>inp.focus(),50);
+},
+say(box,c){
+  const v=VBY[c.id];
+  const masked=v.en.replace(/[A-Za-z]+/g,w=>w[0]+"·".repeat(Math.max(0,w.length-1)));
+  box.innerHTML=`<div class="card"><div class="kicker">Сказать · вслух</div>
+   <p>Скажи вслух <b>своё</b> предложение с фразой:</p><div class="ru big">${esc(v.ru)}</div>
+   <div class="row"><button class="btn" id="hint">Подсказка</button><button class="btn" id="show">Показать фразу</button></div>
+   <div id="hintbox" class="muted"></div>
+   ${voiceHTML()}<div id="match"></div>
+   <p class="small muted">Как получилось?</p>
+   <div class="rate"><button class="btn" data-r="0">Не вышло</button><button class="btn" data-r="1">С трудом</button><button class="primary" data-r="2">Легко</button></div></div>`;
+  $("#hint",box).onclick=()=>{$("#hintbox",box).textContent=masked;};
+  $("#show",box).onclick=()=>{$("#hintbox",box).innerHTML=`<div class="phrase">${esc(v.en)} ${ttsBtn(v.en)}</div><p class="ex">${exHTML(v)}</p>`; bindTTS(box);};
+  bindVoice(box,text=>{
+    if(!text) return;
+    const kw=norm(v.en).split(" ").filter(w=>w.length>2&&!STOP.has(w));
+    const tw=norm(text).split(" ");
+    const hit=kw.filter(k=>tw.some(w=>w.slice(0,5)===k.slice(0,5))).length;
+    const ok=kw.length? hit/kw.length>=0.6 : false;
+    $("#match",box).innerHTML= ok?`<p class="ok">✔ Фраза распознана</p>`:`<p class="muted small">Фразу целиком не услышала — сравни сама: <b>${esc(v.en)}</b></p>`;
+  });
+  $$(".rate button",box).forEach(b=>b.onclick=()=>{grade(v.id,"say",+b.dataset.r); cardDone(); next();});
+},
+tense(box,c){
+  const e=TBY[c.id]; const right=e.o[e.a]; const opts=shuffle(e.o);
+  const sent=esc(e.s).replace("___",`<span class="gap" id="gap">___</span>`);
+  box.innerHTML=`<div class="card"><div class="kicker">Время · ${esc(WEAK_NAMES[e.tag])}</div>
+   <p class="ex big">${sent}</p>
+   <div class="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+   <div id="why"></div><div id="fb"></div></div>`;
+  let ok1=null;
+  $$(".opt",box).forEach(b=>b.onclick=()=>{
+    if(ok1!==null)return; ok1=b.dataset.o===right;
+    $$(".opt",box).forEach(x=>{x.disabled=true; if(x.dataset.o===right)x.classList.add("good");}); if(!ok1)b.classList.add("bad");
+    const g=$("#gap",box); g.textContent=right; g.classList.add(ok1?"gok":"gbad");
+    const codes=shuffle([e.t,...shuffle(Object.keys(RULES).filter(k=>k!==e.t)).slice(0,2)]);
+    const w=$("#why",box);
+    w.innerHTML=`<p class="small"><b>Почему ${esc(right)}?</b></p><div class="opts">${codes.map(k=>`<button class="opt small" data-k="${k}">${esc(RULES[k])}</button>`).join("")}</div>`;
+    w.scrollIntoView({behavior:"smooth",block:"center"});
+    let ok2=null;
+    $$("button",w).forEach(rb=>rb.onclick=()=>{
+      if(ok2!==null)return; ok2=rb.dataset.k===e.t;
+      $$("button",w).forEach(x=>{x.disabled=true; if(x.dataset.k===e.t)x.classList.add("good");}); if(!ok2)rb.classList.add("bad");
+      const all=ok1&&ok2;
+      const h=S.tex[e.id]||{n:0}; S.tex[e.id]={n:h.n+1,last:today(),ok:all};
+      markWeak(e.tag,all); cardDone();
+      const fb=fbNext(box,`<p class="${all?"ok":"err"}">${all?"✔ Всё верно":ok1?"Время верно, а причина — другая":"✘ Не то время"}</p><p>${esc(e.why)}</p><button class="link" id="rule">Открыть правило →</button>`);
+      $("#rule",fb).onclick=()=>openRule(e.tag,e.t);
+    });
+  });
+},
+iq(box,c){
+  const q=QBY[c.id], F=FRAMES[q.f];
+  box.innerHTML=`<div class="card"><div class="kicker">Собеседование · ${esc(F.name)}</div>
+   <div class="q">${esc(q.q)} ${ttsBtn(q.q)}</div><div class="muted small">${esc(q.ru)}</div>
+   <ol class="frame">${F.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+   <details><summary>Полезные фразы</summary><ul class="phr">${F.ph.map(p=>`<li>${esc(p)} ${ttsBtn(p)}</li>`).join("")}</ul></details>
+   ${q.model?`<details><summary>Образец ответа (замени детали на свои)</summary><p class="model">${esc(q.model)} ${ttsBtn(q.model)}</p></details>`:""}
+   <div class="row"><button class="btn" id="think">⏱ 15 с подумать</button></div>
+   ${voiceHTML()}
+   <button class="link" id="noRec">Ответила вслух без записи →</button>
+   <div id="after" class="hidden">${checkHTML(CHECK_IQ)}<button class="primary" id="done">Готово →</button></div></div>`;
+  bindThink(box);
+  const show=()=>{const a=$("#after",box); if(a.classList.contains("hidden")){a.classList.remove("hidden"); a.scrollIntoView({behavior:"smooth",block:"start"});}};
+  bindVoice(box,()=>show()); $("#noRec",box).onclick=show;
+  $("#done",box).onclick=()=>{const sc=applyChecks(box); speakDone(q.id,sc,CHECK_IQ.length); next();};
+},
+rt(box,c){
+  const r=RBY[c.id]; let plays=0;
+  box.innerHTML=`<div class="card"><div class="kicker">Пересказ</div><div class="q">${esc(r.title)}</div>
+   <p class="small">Прослушай (можно два раза), потом перескажи своими словами за 30–60 секунд.</p>
+   <div class="row"><button class="primary" id="play">▶ Слушать</button><button class="btn" id="slow">🐢 Медленнее</button><button class="link" id="peek">Показать текст</button></div>
+   <p class="text hidden" id="txt">${esc(r.text)}</p>
+   ${voiceHTML()}
+   <button class="link" id="noRec">Пересказала без записи →</button>
+   <div id="after" class="hidden">
+    <p class="small"><b>Какие фразы ты использовала?</b></p>${r.keys.map(k=>`<label class="chk"><input type="checkbox" data-key="1"> ${esc(k)}</label>`).join("")}
+    <p class="small"><b>Ответь вслух:</b></p><ul>${r.qs.map(x=>`<li>${esc(x)} ${ttsBtn(x)}</li>`).join("")}</ul>
+    <button class="primary" id="done">Готово →</button></div></div>`;
+  const play=rate=>{plays++; $("#play",box).textContent=plays>=2?"▶ Ещё раз":"▶ Слушать ("+plays+"/2)"; say(r.text,rate);};
+  $("#play",box).onclick=()=>play(); $("#slow",box).onclick=()=>play(0.75);
+  $("#peek",box).onclick=()=>$("#txt",box).classList.toggle("hidden");
+  const show=()=>{$("#after",box).classList.remove("hidden"); $("#txt",box).classList.remove("hidden"); bindTTS(box); $("#after",box).scrollIntoView({behavior:"smooth",block:"start"});};
+  bindVoice(box,()=>show()); $("#noRec",box).onclick=show;
+  $("#done",box).onclick=()=>{const n=$$('[data-key]:checked',box).length; markWeak("sp_retell",n/r.keys.length>=0.5); speakDone(r.id,n,r.keys.length); next();};
+},
+rp(box,c){
+  const P=PBY[c.id]; let step=0;
+  const checks=P.extra?[...CHECK_IQ,P.extra]:CHECK_IQ;
+  box.innerHTML=`<div class="card"><div class="kicker">Ролевой диалог</div><div class="q">${esc(P.title)}</div>
+   <p class="small muted">${esc(P.desc)}</p>${voiceHTML()}
+   <div id="line"></div>
+   <div id="after" class="hidden">${checkHTML(checks)}<button class="primary" id="done">Готово →</button></div></div>`;
+  bindVoice(box,null);
+  const draw=()=>{
+    const L=$("#line",box);
+    if(step>=P.lines.length){L.innerHTML=`<p class="ok">Диалог окончен. Оцени себя:</p>`; $("#after",box).classList.remove("hidden"); $("#after",box).scrollIntoView({behavior:"smooth"}); return;}
+    const [en,hint]=P.lines[step];
+    L.innerHTML=`<div class="bubble"><div class="muted small">Интервьюер · ${step+1}/${P.lines.length}</div><div class="hid" id="ltxt">${esc(en)}</div>
+      <div class="row"><button class="btn" id="again">🔊 Ещё раз</button><button class="link" id="showt">Показать текст</button></div></div>
+      <p class="hintline">💬 ${esc(hint)}</p><button class="primary" id="nxt">Я ответила → дальше</button>`;
+    $("#again",L).onclick=()=>say(en); $("#showt",L).onclick=()=>$("#ltxt",L).classList.remove("hid");
+    $("#nxt",L).onclick=()=>{step++; draw(); if(step<P.lines.length) say(P.lines[step][0]);};
+  };
+  const L=$("#line",box); L.innerHTML=`<button class="primary" id="startrp">▶ Начать диалог</button>`;
+  $("#startrp",L).onclick=()=>{draw(); say(P.lines[0][0]);};
+  $("#done",box).onclick=()=>{const sc=applyChecks(box); speakDone(P.id,sc,checks.length); next();};
+}
+};
+const STOP=new Set(["the","and","for","with","you","your","what","that","this","would","could","from","about","are","was","were","have","has","been","into","than","not","but","sb","sth","sb's","vmesto","instead"]);
+function checkHTML(list){return `<p class="small"><b>Самопроверка</b> — отметь, что получилось:</p>`+list.map(([t,l])=>`<label class="chk"><input type="checkbox" data-tag="${t}"> ${esc(l)}</label>`).join("");}
+function applyChecks(box){let n=0; $$("[data-tag]",box).forEach(cb=>{markWeak(cb.dataset.tag,cb.checked); if(cb.checked)n++;}); return n;}
+function speakDone(id,score,max){const p=S.speak[id]||{n:0,best:0}; S.speak[id]={n:p.n+1,last:today(),score,max,best:Math.max(p.best||0,score)}; S.spTurn++; cardDone();}
+function bindThink(box){
+  const b=$("#think",box); if(!b) return;
+  b.onclick=()=>{let s=15; b.disabled=true; b.textContent="⏱ "+s; clearInterval(stopMedia._think);
+    stopMedia._think=setInterval(()=>{s--; if(s<=0){clearInterval(stopMedia._think); b.textContent="Говори!"; b.disabled=false; if(navigator.vibrate)navigator.vibrate(80);} else b.textContent="⏱ "+s;},1000);};
+}
+
+/* ---------- тренировка слабого места ---------- */
+function trainWeak(tag){
+  if(CMP.find(c=>c.id===tag)){const ids=[];for(let i=0;i<5;i++){const e=pickTense(tag,ids); if(e)ids.push(e.id);} return startRun(ids.map(id=>({k:"tense",id})),WEAK_NAMES[tag]);}
+  if(tag.startsWith("v_u")){
+    const u=+tag.slice(3); let cards=dueList(u).slice(0,5).map(c=>({k:c.s,id:c.id}));
+    if(cards.length<3){const known=shuffle(VOCAB.filter(v=>v.u===u&&card(v.id,"rec"))).slice(0,5-cards.length); cards=cards.concat(known.map(v=>({k:card(v.id,"rem")?"rem":"rec",id:v.id})));}
+    if(!cards.length){cards=VOCAB.filter(v=>v.u===u&&!card(v.id,"rec")).slice(0,3).map(v=>({k:"new",id:v.id}));}
+    return startRun(cards,WEAK_NAMES[tag]);
+  }
+  if(tag==="sp_retell") return startRun([{k:"rt",id:pick(RETELL).id}]);
+  const q=pick(tag==="sp_evidence"||tag==="sp_tenses"?QS.filter(x=>x.f==="star"):QS);
+  startRun([{k:"iq",id:q.id}]);
+}
+
+/* ---------- экраны ---------- */
+const VIEW=document.getElementById("view");
+let TAB="home";
+function setTab(t){
+  if(t&&SES){ /* выход из сессии через вкладки */ stopMedia(); clearInterval(TIMER); SES=null; }
+  TAB=t; $$("#tabs button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));
+  if(t&&VIEWS[t]){stopMedia(); VIEWS[t](); window.scrollTo(0,0);}
+}
+const VIEWS={
+home(){
+  const wk=weekDays(), t=today(), doneW=wk.filter(d=>S.days.includes(d)).length;
+  const dueN=dueList().length, inWork=VOCAB.filter(v=>card(v.id,"rec")).length;
+  const wl=weakList().slice(0,4);
+  const dO=daysBetween(t,ORAL_EXAM), dW=daysBetween(t,WRITTEN_EXAM);
+  VIEW.innerHTML=`<section class="hero"><h1>Привет, Аня</h1><p class="muted">Одна доза — 3–5 минут. Можно остановиться в любой момент.</p>
+   <button class="go" id="go">Поехали</button></section>
+   <section class="card"><div class="row between"><b>Цель недели</b><span class="${doneW>=S.goal?"ok":""}">${doneW} из ${S.goal} дн.</span></div>
+    <div class="week">${wk.map((d,i)=>`<span class="dot ${S.days.includes(d)?"on":""} ${d===t?"today":""}">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i]}</span>`).join("")}</div>
+    ${doneW>=S.goal?`<p class="ok small">Цель выполнена 🎉 Дальше — только если хочется.</p>`:""}</section>
+   <section class="card stats"><div><b>${dueN}</b><span>на повтор</span></div><div><b>${inWork}/${VOCAB.length}</b><span>фраз в работе</span></div><div><b>${Object.keys(S.speak).length}</b><span>устных заданий</span></div></section>
+   ${dO>=0?`<section class="card small">🎤 Собеседование 28.01 — через ${dO} дн.<br>✍️ Письменный экзамен с 01.02 — через ${dW} дн.</section>`:""}
+   <section class="card"><b>Слабые места</b>${wl.length?wl.map(w=>`<div class="row between wk"><span>${esc(WEAK_NAMES[w.t])}<br><span class="muted small">ошибок ${w.e} · верно ${w.o}</span></span><button class="btn" data-train="${w.t}">Тренировать</button></div>`).join(""):`<p class="muted small">Пока пусто. Сюда сами попадут темы, где ты ошибаешься.</p>`}</section>`;
+  $("#go").onclick=()=>startRun(buildSession());
+  $$("[data-train]").forEach(b=>b.onclick=()=>trainWeak(b.dataset.train));
+},
+vocab(){
+  const stat=(id,s)=>{const c=card(id,s); return c?`<i class="lv lv${Math.min(c.b,4)}" title="${s}"></i>`:`<i class="lv"></i>`;};
+  VIEW.innerHTML=`<h2>Словарь</h2><p class="muted small">Фразы из курса. Полоски — навыки: узнать · вспомнить · сказать.</p>`+
+   [1,2,3].map(u=>{const list=VOCAB.filter(v=>v.u===u); const n=list.filter(v=>card(v.id,"rec")).length;
+    return `<details class="card" ${u===1?"open":""}><summary><b>${["","Unit 1 · Навыки и карьера","Unit 2 · Сопроводительное письмо","Unit 3 · Собеседование"][u]}</b> <span class="muted small">${n}/${list.length}</span></summary>
+     ${list.map(v=>`<button class="vrow" data-id="${v.id}"><span>${esc(v.en)}<br><span class="muted small">${esc(v.ru)}</span></span><span class="lvs">${stat(v.id,"rec")}${stat(v.id,"rem")}${stat(v.id,"say")}</span></button>`).join("")}
+     <button class="btn wide" data-unit="${u}">Тренировать Unit ${u}</button></details>`;}).join("");
+  $$(".vrow").forEach(b=>b.onclick=()=>{const v=VBY[b.dataset.id];
+    modal(`<div class="kicker">Unit ${v.u}</div><div class="phrase">${esc(v.en)} ${ttsBtn(v.en)}</div><div class="ru">${esc(v.ru)}</div><p class="ex">${exHTML(v)} ${ttsBtn(v.plain)}</p>
+     ${card(v.id,"rec")?"":`<button class="primary" id="learn">Учить сейчас</button>`}`);
+    const l=$("#learn"); if(l) l.onclick=()=>startRun([{k:"new",id:v.id},{k:"rec",id:v.id}].slice(0,1));
+  });
+  $$("[data-unit]").forEach(b=>b.onclick=()=>trainWeak("v_u"+b.dataset.unit));
+},
+grammar(){
+  const seg=VIEWS.grammar.seg||"ref";
+  const acc=tag=>{const w=S.weak[tag]; return w&&(w.e+w.o)?Math.round(100*w.o/(w.e+w.o))+"%":"—";};
+  let body="";
+  if(seg==="ref") body=`<p class="muted small">Нажми на время — откроется правило и таймлайн.</p>`+TENSES.map(T=>tenseHTML(T,false)).join("");
+  if(seg==="cmp") body=CMP.map(cmpHTML).join("");
+  if(seg==="train") body=`<p class="muted small">Выбери время, потом — почему. Ошибки попадут в «Слабые места».</p>
+    <button class="primary wide" data-tt="">Всё вперемешку · 6 заданий</button>`+
+    CMP.map(C=>`<button class="vrow" data-tt="${C.id}"><span>${esc(WEAK_NAMES[C.id])}<br><span class="muted small">${TEX.filter(e=>e.tag===C.id).length} заданий</span></span><span class="muted">${acc(C.id)}</span></button>`).join("");
+  if(seg==="art") body=`<div class="card"><b>Артикли a / an / the / —</b><p class="muted">Справочник и тренажёр появятся в версии 2.</p></div>`;
+  VIEW.innerHTML=`<h2>Грамматика</h2><div class="seg">${[["ref","Времена"],["cmp","Сравнения"],["train","Тренировка"],["art","Артикли"]].map(([k,l])=>`<button data-seg="${k}" class="${seg===k?"act":""}">${l}</button>`).join("")}</div>${body}`;
+  bindTTS(VIEW);
+  $$("[data-seg]").forEach(b=>b.onclick=()=>{VIEWS.grammar.seg=b.dataset.seg; VIEWS.grammar();});
+  $$("[data-tt]").forEach(b=>b.onclick=()=>{const tag=b.dataset.tt||null; const ids=[]; for(let i=0;i<6;i++){const e=pickTense(tag,ids); if(e)ids.push(e.id);} startRun(ids.map(id=>({k:"tense",id})),tag?WEAK_NAMES[tag]:"Времена");});
+},
+speak(){
+  const last=id=>{const s=S.speak[id]; return s?`<span class="muted small">${s.score}/${s.max}</span>`:`<span class="muted small">новое</span>`;};
+  VIEW.innerHTML=`<h2>Говорение</h2><p class="muted small">Запись остаётся только на экране и не сохраняется. Распознавание речи — бонус: если не сработало, оцени себя по чек-листу.</p>
+   <details class="card" open><summary><b>Вопросы собеседования</b> <span class="muted small">Unit 3 · экзамен 28.01</span></summary>
+    ${QS.map(q=>`<button class="vrow" data-k="iq" data-id="${q.id}"><span>${esc(q.q)}<br><span class="muted small">${esc(FRAMES[q.f].name)}</span></span>${last(q.id)}</button>`).join("")}</details>
+   <details class="card"><summary><b>Ролевые диалоги</b></summary>${ROLEPLAYS.map(p=>`<button class="vrow" data-k="rp" data-id="${p.id}"><span>${esc(p.title)}<br><span class="muted small">${p.lines.length} реплик</span></span>${last(p.id)}</button>`).join("")}</details>
+   <details class="card"><summary><b>Пересказ</b></summary>${RETELL.map(r=>`<button class="vrow" data-k="rt" data-id="${r.id}"><span>${esc(r.title)}</span>${last(r.id)}</button>`).join("")}</details>`;
+  $$("[data-k]").forEach(b=>b.onclick=()=>startRun([{k:b.dataset.k,id:b.dataset.id}]));
+},
+settings(){
+  VIEW.innerHTML=`<h2>Настройки</h2>
+   <section class="card"><b>Цель на неделю</b><div class="seg">${[1,2,3,4,5,6,7].map(n=>`<button data-goal="${n}" class="${S.goal===n?"act":""}">${n}</button>`).join("")}</div><p class="muted small">Дней в неделю, когда ты делаешь хотя бы одну карточку.</p></section>
+   <section class="card"><b>Озвучка</b><div class="seg">${[["en-GB","🇬🇧 British"],["en-US","🇺🇸 American"]].map(([k,l])=>`<button data-voice="${k}" class="${S.voice===k?"act":""}">${l}</button>`).join("")}</div>
+    <div class="seg">${[[0.75,"Медленно"],[0.9,"Обычно"],[1,"Быстро"]].map(([k,l])=>`<button data-rate="${k}" class="${S.rate===k?"act":""}">${l}</button>`).join("")}</div>
+    <button class="btn" id="test">🔊 Проверить голос</button><p class="muted small">Лучшие голоса на iPhone: Настройки → Универсальный доступ → Устная речь → Голоса → English → скачать «Enhanced».</p></section>
+   <section class="card"><b>Экспорт прогресса</b><p class="muted small">Скопируй код и сохрани (например, в Заметках) — на случай смены телефона или очистки Safari.</p>
+    <textarea id="exp" readonly rows="3"></textarea><button class="btn" id="copy">Скопировать код</button></section>
+   <section class="card"><b>Импорт прогресса</b><textarea id="imp" rows="3" placeholder="Вставь код сюда"></textarea><button class="btn" id="doimp">Загрузить</button></section>
+   <section class="card"><button class="link danger" id="reset">Сбросить весь прогресс</button><p class="muted small">Версия ${APP_VERSION} · ${VOCAB.length} фраз · ${TEX.length} заданий на времена · ${QS.length} вопросов</p></section>`;
+  $$("[data-goal]").forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal; save(); VIEWS.settings();});
+  $$("[data-voice]").forEach(b=>b.onclick=()=>{S.voice=b.dataset.voice; save(); VIEWS.settings();});
+  $$("[data-rate]").forEach(b=>b.onclick=()=>{S.rate=+b.dataset.rate; save(); VIEWS.settings();});
+  $("#test").onclick=()=>say("I am writing to apply for the position advertised on your website.");
+  const code="C1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $("#exp").value=code;
+  $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(code);toast("Код скопирован");}catch(e){$("#exp").select();document.execCommand("copy");toast("Код скопирован");}};
+  $("#doimp").onclick=()=>{
+    const raw=$("#imp").value.trim(); if(!raw) return;
+    try{const o=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^C1:/,"").replace(/\s+/g,"")))));
+      if(!o||typeof o!=="object"||!o.srs) throw 0;
+      if(!confirm("Заменить текущий прогресс загруженным?")) return;
+      S=Object.assign(defaults(),o); save(); toast("Прогресс загружен"); setTab("home");
+    }catch(e){toast("Код не подходит — проверь, что скопирован целиком");}
+  };
+  $("#reset").onclick=()=>{ if(confirm("Точно стереть весь прогресс?")&&confirm("Это нельзя отменить. Стереть?")){S=defaults();save();setTab("home");} };
+}
+};
+
+/* ---------- старт ---------- */
+$$("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$("#modalClose").onclick=closeModal;
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal();};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){try{speechSynthesis.cancel();}catch(e){}}});
+setTab("home");
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+</script>
+</body>
+</html>
