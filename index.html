@@ -100,6 +100,8 @@ nav#tabs button.act{color:var(--acc);font-weight:700}
 #modalCard{background:var(--bg);width:100%;max-width:640px;margin:0 auto;border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column}
 #modalBody{overflow:auto;padding:4px 16px calc(20px + env(safe-area-inset-bottom))}
 #modalClose{align-self:flex-end;margin:6px 10px 0;font-size:15px}
+.chips{margin-top:10px;font-size:14px;color:var(--mut)}.chip{display:inline-flex;align-items:center;gap:2px;background:var(--acc2);color:var(--ink);border-radius:999px;padding:3px 4px 3px 10px;margin:3px}.chip button{border:0;background:none;color:var(--mut);font-size:14px;min-width:30px;min-height:30px}
+.trow{display:flex;align-items:center;gap:4px}.trow .vrow{flex:1}.star{border:0;background:none;font-size:26px;color:var(--mut);min-width:44px;min-height:44px}.star.on{color:#e0a100}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:30;font-size:15px}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -267,8 +269,15 @@ const RULES = {
  GOING:"план уже есть или видно по признакам",
  FPC:"договорённость на конкретное время",
  FP:"будет завершено к моменту в будущем",
- STAT:"глагол состояния (know, understand) — без Continuous"
+ STAT:"глагол состояния (know, understand) — без Continuous",
+ REL_DEF:"без запятых, уточняет «какой именно» — годятся и that, и which",
+ REL_NONDEF:"доп. информация в запятых — только which, that нельзя",
+ REL_PREP:"сразу после предлога — which (про людей — whom)",
+ REL_WHO:"речь о людях — who",
+ REL_WHOLE:"комментарий ко всему предложению — только «, which»",
+ REL_ALL:"после all / everything / nothing / only / first / превосходной степени — that"
 };
+const RULE_GROUP = c=>c.startsWith("REL_")?"rel":"tense";
 
 /* Сравнения похожих времён — id совпадают с тегами слабых мест */
 const CMP = [
@@ -295,8 +304,26 @@ const CMP = [
 {id:"pres",title:"Present Simple или Present Continuous",
  a:["Present Simple","Постоянно, регулярно","I work at an engineering company."],
  b:["Present Continuous","Сейчас, временно","I'm working on a robotics project at the moment."],
- test:"Тест: «обычно / всегда / каждый» → Simple. «Сейчас / в этом семестре» → Continuous. Глаголы состояния → Simple."}
+ test:"Тест: «обычно / всегда / каждый» → Simple. «Сейчас / в этом семестре» → Continuous. Глаголы состояния → Simple."},
+{id:"rel",title:"which или that",
+ a:["that или which","Без запятых: уточняет, какой именно","The report that you sent was very helpful."],
+ b:["только which",", в запятых: дополнительная информация","Our team uses Figma, which makes collaboration easier."],
+ test:"Тест: можно выкинуть кусок, и смысл не сломается? Значит, он в запятых → только which. Про людей → who. После предлога → which. Комментарий ко всему предложению → , which."}
 ];
+
+/* Справочник which / that / who */
+const RELREF = {
+ title:"Which, that, who — придаточные «который»",
+ rules:[
+  ["Без запятых (какой именно?) → that или which","Определяющее придаточное: без него непонятно, о чём речь. Подходят оба; that звучит чуть естественнее, особенно в американском. Если «который» — дополнение, его можно вообще опустить.","The software that / which we use for testing is free. → The software we use…"],
+  ["В запятых (кстати, доп. инфо) → только which","Уточняющее придаточное: предложение понятно и без него. Здесь that — ошибка.","Our new website, which launched in May, already has 5,000 users."],
+  ["Про людей → who","Для людей — who (в определяющем можно и that). В запятых — только who.","My supervisor, who has worked in UX for ten years, gave me feedback."],
+  ["После предлога → только which (или whom для людей)","Формальный стиль, хорошо для писем. В разговоре предлог уходят в конец: the tool I told you about.","The company in which I did my internship develops medical software."],
+  ["Комментарий ко всему предложению → , which","which относится не к слову, а ко всей ситуации. Всегда с запятой.","The meeting was postponed, which gave us more time to prepare."],
+  ["После all, everything, nothing, only, first, превосходной степени → that","Так звучит естественно; which здесь — редкость.","Everything that you need is in the shared folder. The best decision that we made…"]
+ ],
+ trap:"Главная проверка — запятая. Есть запятая → which (или who). Нет запятой → that тоже можно. В русском запятая ставится всегда, поэтому мозг тянет which — отсюда и путаница."
+};
 
 /* Тренажёр времён. Варианты перемешиваются при показе; a — индекс правильного. */
 const TEX = [
@@ -341,7 +368,30 @@ const TEX = [
 {id:"t39",tag:"pres",s:"The team ___ every Monday at 9.",o:["is meeting","meets"],a:1,t:"PRS",why:"every Monday — регулярно."},
 {id:"t40",tag:"pres",s:"I ___ what you mean.",o:["am understanding","understand"],a:1,t:"STAT",why:"understand — глагол состояния."},
 {id:"t41",tag:"pres",s:"At the moment, I ___ on an internal robotics project.",o:["work","am working"],a:1,t:"PRC",why:"at the moment — сейчас, временно."},
-{id:"t42",tag:"pres",s:"The interview ___ at 10:00 on 28 January.",o:["will be starting","starts"],a:1,t:"PRS",why:"Расписание → Present Simple, даже про будущее."}
+{id:"t42",tag:"pres",s:"The interview ___ at 10:00 on 28 January.",o:["will be starting","starts"],a:1,t:"PRS",why:"Расписание → Present Simple, даже про будущее."},
+/* which / that / who */
+{id:"r01",tag:"rel",s:"Our team uses Figma, ___ makes collaboration much easier.",o:["that","which","оба подходят"],a:1,t:"REL_NONDEF",why:"Перед пропуском запятая — это доп. информация. После запятой that не бывает."},
+{id:"r02",tag:"rel",s:"The report ___ you sent yesterday was very helpful.",o:["which","that","оба подходят"],a:2,g:"that / which",t:"REL_DEF",why:"Без запятых: какой именно отчёт? Тот, что ты прислала. Подходят оба, а можно и опустить: The report you sent…"},
+{id:"r03",tag:"rel",s:"The best decision ___ we made was to test the design early.",o:["which","that"],a:1,t:"REL_ALL",why:"После превосходной степени (the best) — that."},
+{id:"r04",tag:"rel",s:"Everything ___ you need is in the shared folder.",o:["which","that"],a:1,t:"REL_ALL",why:"После everything — that."},
+{id:"r05",tag:"rel",s:"The meeting was postponed, ___ gave us more time to prepare.",o:["that","which"],a:1,t:"REL_WHOLE",why:"which относится ко всей ситуации (встречу перенесли), а не к слову meeting. Только «, which»."},
+{id:"r06",tag:"rel",s:"The company in ___ I did my internship develops medical software.",o:["that","which","who"],a:1,t:"REL_PREP",why:"Сразу после предлога (in) — только which. «in that» здесь нельзя."},
+{id:"r07",tag:"rel",s:"My supervisor, ___ has worked in UX for ten years, gave me detailed feedback.",o:["which","that","who"],a:2,t:"REL_WHO",why:"Человек → who. И в запятых that невозможно."},
+{id:"r08",tag:"rel",s:"Applicants ___ have experience with Python are preferred.",o:["which","who"],a:1,t:"REL_WHO",why:"Applicants — люди → who (в определяющем можно и that, но не which)."},
+{id:"r09",tag:"rel",s:"Dresden, ___ is my home now, has a strong tech scene.",o:["that","which"],a:1,t:"REL_NONDEF",why:"Дрезден один, «какой именно» не нужно — это доп. информация в запятых → which."},
+{id:"r10",tag:"rel",s:"The software ___ we use for testing is free.",o:["which","that","оба подходят"],a:2,g:"that / which",t:"REL_DEF",why:"Без запятых, уточняет, какой именно софт → можно оба (и вообще опустить: the software we use)."},
+{id:"r11",tag:"rel",s:"I finished the analysis two days early, ___ my manager really appreciated.",o:["that","which"],a:1,t:"REL_WHOLE",why:"Менеджер оценил не «анализ», а то, что ты сдала раньше — комментарий ко всему → «, which»."},
+{id:"r12",tag:"rel",s:"The only thing ___ matters now is the deadline.",o:["which","that"],a:1,t:"REL_ALL",why:"После the only — that."},
+{id:"r13",tag:"rel",s:"The tool ___ I told you about is called Miro.",o:["which","that","оба подходят"],a:2,g:"that / which",t:"REL_DEF",why:"Без запятых → оба. В разговоре чаще всего опускают: the tool I told you about."},
+{id:"r14",tag:"rel",s:"The tool about ___ I told you is called Miro.",o:["that","which"],a:1,t:"REL_PREP",why:"Предлог перед «который» → только which (формально, для писем)."},
+{id:"r15",tag:"rel",s:"Our new website, ___ launched in May, already has 5,000 users.",o:["that","which"],a:1,t:"REL_NONDEF",why:"Запятые → which."},
+{id:"r16",tag:"rel",s:"This is the first course ___ I've taken in English.",o:["which","that"],a:1,t:"REL_ALL",why:"После the first — that."},
+{id:"r17",tag:"rel",s:"She mentioned a problem ___ nobody had noticed before.",o:["which","that","оба подходят"],a:2,g:"that / which",t:"REL_DEF",why:"Без запятых, «какая проблема?» → оба."},
+{id:"r18",tag:"rel",s:"I sent my CV, ___ I had updated the night before.",o:["that","which"],a:1,t:"REL_NONDEF",why:"Запятая → доп. информация → which."},
+{id:"r19",tag:"rel",s:"The person ___ I spoke to in HR was very helpful.",o:["which","who"],a:1,t:"REL_WHO",why:"Человек → who (в разговоре можно опустить: the person I spoke to)."},
+{id:"r20",tag:"rel",s:"There is nothing ___ can't be improved.",o:["which","that"],a:1,t:"REL_ALL",why:"После nothing — that."},
+{id:"r21",tag:"rel",s:"In my thesis, ___ focuses on media use, I analyse survey data.",o:["that","which"],a:1,t:"REL_NONDEF",why:"У тебя одна дипломная — это доп. информация в запятых → which."},
+{id:"r22",tag:"rel",s:"The colleague with ___ I share the project is on holiday.",o:["who","whom","that"],a:1,t:"REL_PREP",why:"После предлога про людей — whom (with whom). Проще в разговоре: the colleague I share the project with."}
 ];
 
 /* ---------- Говорение ---------- */
@@ -454,14 +504,14 @@ const CHECK_IQ = [
 
 const WEAK_NAMES = {
  ps_pp:"Past Simple или Present Perfect", pp_ppc:"Present Perfect или PP Continuous", ps_pc:"Past Simple или Past Continuous",
- past_perf:"Past Perfect", future:"Будущее: will / going to / Pres. Cont.", pres:"Present Simple или Continuous",
+ rel:"Which / that / who", past_perf:"Past Perfect", future:"Будущее: will / going to / Pres. Cont.", pres:"Present Simple или Continuous",
  v_u1:"Лексика Unit 1: навыки и коллокации", v_u2:"Лексика Unit 2: сопроводительное письмо", v_u3:"Лексика Unit 3: собеседование",
  sp_structure:"Говорение: структура ответа", sp_evidence:"Говорение: конкретные примеры (I)", sp_register:"Говорение: деловой стиль",
  sp_tenses:"Говорение: времена в рассказе", sp_fluency:"Говорение: беглость", sp_retell:"Пересказ: ключевые фразы"
 };
 
 /* ===================== ЛОГИКА ===================== */
-const APP_VERSION = "v1";
+const APP_VERSION = "v1.1";
 const KEY = "annaC1";                 /* ключ хранения — НЕ МЕНЯТЬ */
 const ORAL_EXAM = "2027-01-28", WRITTEN_EXAM = "2027-02-01";
 const INT = [0,1,3,7,14,30,60];        /* интервалы повторений, дни */
@@ -496,7 +546,7 @@ const RBY = Object.fromEntries(RETELL.map(r=>[r.id,r]));
 const PBY = Object.fromEntries(ROLEPLAYS.map(r=>[r.id,r]));
 
 /* ---------- состояние ---------- */
-function defaults(){return {schema:1,goal:4,voice:"en-GB",rate:0.9,srs:{},newLog:{},weak:{},days:[],speak:{},tex:{},spTurn:0,cards:0};}
+function defaults(){return {schema:1,focus:[],goal:4,voice:"en-GB",rate:0.9,srs:{},newLog:{},weak:{},days:[],speak:{},tex:{},spTurn:0,cards:0};}
 function load(){
   let d = defaults();
   try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); if(o&&typeof o==="object") d=Object.assign(d,o);}}catch(e){}
@@ -657,8 +707,30 @@ function cmpHTML(C){
 }
 function openRule(tag,code){
   const C=CMP.find(c=>c.id===tag); const T=TENSES.find(t=>t.code===code)||(code==="STAT"?TENSES[0]:null)||(["WILL","GOING","FPC","FP"].includes(code)?TENSES.find(t=>t.code==="FUT"):null);
+  if(tag==="rel"){modal(cmpHTML(C)+relRefHTML()); return;}
   modal((C?cmpHTML(C):"")+(T?tenseHTML(T,true):""));
 }
+
+function relRefHTML(){
+  return `<div class="cmp"><h3>${esc(RELREF.title)}</h3>${RELREF.rules.map(([h,t,e])=>`<p><b>${esc(h)}</b><br><span class="small">${esc(t)}</span></p><p class="ex">${esc(e)} ${ttsBtn(e)}</p>`).join("")}<p class="trap">⚠️ ${esc(RELREF.trap)}</p></div>`;
+}
+
+/* ---------- выбор темы ---------- */
+function topicList(){
+  const acc=tag=>{const w=S.weak[tag]; return w&&(w.e+w.o)?Math.round(100*w.o/(w.e+w.o))+"%":"";};
+  const g=CMP.map(c=>({t:c.id,n:WEAK_NAMES[c.id],sub:TEX.filter(e=>e.tag===c.id).length+" заданий",acc:acc(c.id),star:true}));
+  const v=[1,2,3].map(u=>({t:"v_u"+u,n:WEAK_NAMES["v_u"+u],sub:VOCAB.filter(x=>x.u===u).length+" фраз",acc:acc("v_u"+u),star:true}));
+  const sp=[{t:"sp_any",n:"Вопрос собеседования",sub:"случайный"},{t:"sp_evidence",n:"STAR-вопрос",sub:"пример из опыта"},{t:"sp_retell",n:"Пересказ",sub:RETELL.length+" текста"},{t:"sp_rp",n:"Ролевой диалог",sub:ROLEPLAYS.length+" диалога"}];
+  return [["Грамматика",g],["Лексика",v],["Говорение",sp]];
+}
+function openTopics(){
+  const f=S.focus||[];
+  modal(`<h2>Выбрать тему</h2><p class="muted small">Нажми на тему — короткая доза только по ней. ⭐ — тема будет чаще попадаться в «Поехали».</p>`+
+   topicList().map(([h,list])=>`<h3>${h}</h3>`+list.map(x=>`<div class="trow"><button class="vrow tgo" data-t="${x.t}"><span>${esc(x.n)}<br><span class="muted small">${esc(x.sub)}</span></span><span class="muted small">${x.acc||""}</span></button>${x.star?`<button class="star ${f.includes(x.t)?"on":""}" data-star="${x.t}" aria-label="В фокус">${f.includes(x.t)?"★":"☆"}</button>`:""}</div>`).join("")).join(""));
+  $$("#modalBody .tgo").forEach(b=>b.onclick=()=>{closeModal(); trainWeak(b.dataset.t);});
+  $$("#modalBody [data-star]").forEach(b=>b.onclick=()=>{toggleFocus(b.dataset.star); const sc=$("#modalBody").scrollTop; openTopics(); $("#modalBody").scrollTop=sc;});
+}
+function toggleFocus(t){S.focus=S.focus||[]; S.focus=S.focus.includes(t)?S.focus.filter(x=>x!==t):[...S.focus,t]; save(); if(TAB==="home"&&!SES) VIEWS.home();}
 
 /* ---------- сессия («Поехали») ---------- */
 let SES=null, TIMER=null;
@@ -666,7 +738,7 @@ function pickTense(tag,exclude=[]){
   const pool=TEX.filter(e=>(!tag||e.tag===tag)&&!exclude.includes(e.id));
   if(!pool.length) return null;
   const t=today();
-  return wpick(pool,e=>{const h=S.tex[e.id];let w=1+3*weakScore(e.tag)+(h?0:1);if(h&&h.ok===false)w+=1.5;if(h&&h.last===t)w*=0.15;return w;});
+  return wpick(pool,e=>{const h=S.tex[e.id];let w=1+3*weakScore(e.tag)+(h?0:1);if((S.focus||[]).includes(e.tag))w*=4;if(h&&h.ok===false)w+=1.5;if(h&&h.last===t)w*=0.15;return w;});
 }
 function pickSpeak(){
   const order=["iq","iq","rt","iq","rp"]; const type=order[S.spTurn%order.length];
@@ -682,10 +754,13 @@ function buildSession(){
   const sayFirst=due.filter(c=>c.s==="say").slice(0,1), others=due.filter(c=>c.s!=="say");
   [...others.slice(0,3-sayFirst.length),...sayFirst].forEach(c=>cards.push({k:c.s,id:c.id}));
   const nNew=S.newLog[t]||0;
-  const fresh=VOCAB.filter(v=>!card(v.id,"rec"));
+  const fu=(S.focus||[]).filter(f=>f.startsWith("v_u")).map(f=>+f.slice(3));
+  let fresh=VOCAB.filter(v=>!card(v.id,"rec"));
+  if(fu.length){const pr=fresh.filter(v=>fu.includes(v.u)); if(pr.length) fresh=pr.concat(fresh.filter(v=>!fu.includes(v.u)));}
   const want = due.length<2?2:1;
   for(let i=0;i<want&&nNew+i<NEW_PER_DAY&&fresh[i];i++) cards.splice(Math.min(1,cards.length),0,{k:"new",id:fresh[i].id});
-  const ex=[]; let e=pickTense(); if(e){ex.push(e.id);cards.push({k:"tense",id:e.id});}
+  const fg=(S.focus||[]).filter(f=>CMP.find(c=>c.id===f));
+  const ex=[]; let e=pickTense(fg.length?pick(fg):null); if(e){ex.push(e.id);cards.push({k:"tense",id:e.id});}
   if(cards.length<5){e=pickTense(null,ex); if(e)cards.push({k:"tense",id:e.id});}
   cards.push(pickSpeak());
   return cards;
@@ -815,7 +890,8 @@ say(box,c){
 tense(box,c){
   const e=TBY[c.id]; const right=e.o[e.a]; const opts=shuffle(e.o);
   const sent=esc(e.s).replace("___",`<span class="gap" id="gap">___</span>`);
-  box.innerHTML=`<div class="card"><div class="kicker">Время · ${esc(WEAK_NAMES[e.tag])}</div>
+  const grp=RULE_GROUP(e.t);
+  box.innerHTML=`<div class="card"><div class="kicker">${grp==="rel"?"Грамматика":"Время"} · ${esc(WEAK_NAMES[e.tag])}</div>
    <p class="ex big">${sent}</p>
    <div class="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
    <div id="why"></div><div id="fb"></div></div>`;
@@ -823,10 +899,10 @@ tense(box,c){
   $$(".opt",box).forEach(b=>b.onclick=()=>{
     if(ok1!==null)return; ok1=b.dataset.o===right;
     $$(".opt",box).forEach(x=>{x.disabled=true; if(x.dataset.o===right)x.classList.add("good");}); if(!ok1)b.classList.add("bad");
-    const g=$("#gap",box); g.textContent=right; g.classList.add(ok1?"gok":"gbad");
-    const codes=shuffle([e.t,...shuffle(Object.keys(RULES).filter(k=>k!==e.t)).slice(0,2)]);
+    const g=$("#gap",box); g.textContent=e.g||right; g.classList.add(ok1?"gok":"gbad");
+    const codes=shuffle([e.t,...shuffle(Object.keys(RULES).filter(k=>k!==e.t&&RULE_GROUP(k)===grp)).slice(0,2)]);
     const w=$("#why",box);
-    w.innerHTML=`<p class="small"><b>Почему ${esc(right)}?</b></p><div class="opts">${codes.map(k=>`<button class="opt small" data-k="${k}">${esc(RULES[k])}</button>`).join("")}</div>`;
+    w.innerHTML=`<p class="small"><b>Почему ${esc(e.g||right)}?</b></p><div class="opts">${codes.map(k=>`<button class="opt small" data-k="${k}">${esc(RULES[k])}</button>`).join("")}</div>`;
     w.scrollIntoView({behavior:"smooth",block:"center"});
     let ok2=null;
     $$("button",w).forEach(rb=>rb.onclick=()=>{
@@ -835,7 +911,7 @@ tense(box,c){
       const all=ok1&&ok2;
       const h=S.tex[e.id]||{n:0}; S.tex[e.id]={n:h.n+1,last:today(),ok:all};
       markWeak(e.tag,all); cardDone();
-      const fb=fbNext(box,`<p class="${all?"ok":"err"}">${all?"✔ Всё верно":ok1?"Время верно, а причина — другая":"✘ Не то время"}</p><p>${esc(e.why)}</p><button class="link" id="rule">Открыть правило →</button>`);
+      const fb=fbNext(box,`<p class="${all?"ok":"err"}">${all?"✔ Всё верно":ok1?"Ответ верный, а причина — другая":"✘ Неверно"}</p><p>${esc(e.why)}</p><button class="link" id="rule">Открыть правило →</button>`);
       $("#rule",fb).onclick=()=>openRule(e.tag,e.t);
     });
   });
@@ -918,6 +994,7 @@ function trainWeak(tag){
     return startRun(cards,WEAK_NAMES[tag]);
   }
   if(tag==="sp_retell") return startRun([{k:"rt",id:pick(RETELL).id}]);
+  if(tag==="sp_rp") return startRun([{k:"rp",id:pick(ROLEPLAYS).id}]);
   const q=pick(tag==="sp_evidence"||tag==="sp_tenses"?QS.filter(x=>x.f==="star"):QS);
   startRun([{k:"iq",id:q.id}]);
 }
@@ -937,7 +1014,9 @@ home(){
   const wl=weakList().slice(0,4);
   const dO=daysBetween(t,ORAL_EXAM), dW=daysBetween(t,WRITTEN_EXAM);
   VIEW.innerHTML=`<section class="hero"><h1>Привет, Аня</h1><p class="muted">Одна доза — 3–5 минут. Можно остановиться в любой момент.</p>
-   <button class="go" id="go">Поехали</button></section>
+   <button class="go" id="go">Поехали</button>
+   <button class="btn wide" id="topics">🎯 Выбрать тему</button>
+   ${(S.focus||[]).length?`<div class="chips">В фокусе: ${S.focus.map(f=>`<span class="chip">${esc(WEAK_NAMES[f]||f)} <button data-unfocus="${f}" aria-label="Убрать">✕</button></span>`).join("")}</div>`:""}</section>
    <section class="card"><div class="row between"><b>Цель недели</b><span class="${doneW>=S.goal?"ok":""}">${doneW} из ${S.goal} дн.</span></div>
     <div class="week">${wk.map((d,i)=>`<span class="dot ${S.days.includes(d)?"on":""} ${d===t?"today":""}">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i]}</span>`).join("")}</div>
     ${doneW>=S.goal?`<p class="ok small">Цель выполнена 🎉 Дальше — только если хочется.</p>`:""}</section>
@@ -945,6 +1024,8 @@ home(){
    ${dO>=0?`<section class="card small">🎤 Собеседование 28.01 — через ${dO} дн.<br>✍️ Письменный экзамен с 01.02 — через ${dW} дн.</section>`:""}
    <section class="card"><b>Слабые места</b>${wl.length?wl.map(w=>`<div class="row between wk"><span>${esc(WEAK_NAMES[w.t])}<br><span class="muted small">ошибок ${w.e} · верно ${w.o}</span></span><button class="btn" data-train="${w.t}">Тренировать</button></div>`).join(""):`<p class="muted small">Пока пусто. Сюда сами попадут темы, где ты ошибаешься.</p>`}</section>`;
   $("#go").onclick=()=>startRun(buildSession());
+  $("#topics").onclick=openTopics;
+  $$("[data-unfocus]").forEach(b=>b.onclick=()=>toggleFocus(b.dataset.unfocus));
   $$("[data-train]").forEach(b=>b.onclick=()=>trainWeak(b.dataset.train));
 },
 vocab(){
@@ -966,15 +1047,16 @@ grammar(){
   const acc=tag=>{const w=S.weak[tag]; return w&&(w.e+w.o)?Math.round(100*w.o/(w.e+w.o))+"%":"—";};
   let body="";
   if(seg==="ref") body=`<p class="muted small">Нажми на время — откроется правило и таймлайн.</p>`+TENSES.map(T=>tenseHTML(T,false)).join("");
-  if(seg==="cmp") body=CMP.map(cmpHTML).join("");
+  if(seg==="cmp") body=CMP.filter(c=>c.id!=="rel").map(cmpHTML).join("");
+  if(seg==="rel") body=cmpHTML(CMP.find(c=>c.id==="rel"))+relRefHTML()+`<button class="primary" data-tt="rel">Тренировать which / that · 6 заданий</button>`;
   if(seg==="train") body=`<p class="muted small">Выбери время, потом — почему. Ошибки попадут в «Слабые места».</p>
-    <button class="primary wide" data-tt="">Всё вперемешку · 6 заданий</button>`+
+    <button class="primary wide" data-tt="">Всё вперемешку · 6 заданий</button><p class="muted small">⭐ в «Выбрать тему» на главной — тема будет чаще в «Поехали».</p>`+
     CMP.map(C=>`<button class="vrow" data-tt="${C.id}"><span>${esc(WEAK_NAMES[C.id])}<br><span class="muted small">${TEX.filter(e=>e.tag===C.id).length} заданий</span></span><span class="muted">${acc(C.id)}</span></button>`).join("");
   if(seg==="art") body=`<div class="card"><b>Артикли a / an / the / —</b><p class="muted">Справочник и тренажёр появятся в версии 2.</p></div>`;
-  VIEW.innerHTML=`<h2>Грамматика</h2><div class="seg">${[["ref","Времена"],["cmp","Сравнения"],["train","Тренировка"],["art","Артикли"]].map(([k,l])=>`<button data-seg="${k}" class="${seg===k?"act":""}">${l}</button>`).join("")}</div>${body}`;
+  VIEW.innerHTML=`<h2>Грамматика</h2><div class="seg">${[["ref","Времена"],["cmp","Сравнения"],["rel","Which / that"],["train","Тренировка"],["art","Артикли"]].map(([k,l])=>`<button data-seg="${k}" class="${seg===k?"act":""}">${l}</button>`).join("")}</div>${body}`;
   bindTTS(VIEW);
   $$("[data-seg]").forEach(b=>b.onclick=()=>{VIEWS.grammar.seg=b.dataset.seg; VIEWS.grammar();});
-  $$("[data-tt]").forEach(b=>b.onclick=()=>{const tag=b.dataset.tt||null; const ids=[]; for(let i=0;i<6;i++){const e=pickTense(tag,ids); if(e)ids.push(e.id);} startRun(ids.map(id=>({k:"tense",id})),tag?WEAK_NAMES[tag]:"Времена");});
+  $$("[data-tt]").forEach(b=>b.onclick=()=>{const tag=b.dataset.tt||null; const ids=[]; for(let i=0;i<6;i++){const e=pickTense(tag,ids); if(e)ids.push(e.id);} startRun(ids.map(id=>({k:"tense",id})),tag?WEAK_NAMES[tag]:"Грамматика");});
 },
 speak(){
   const last=id=>{const s=S.speak[id]; return s?`<span class="muted small">${s.score}/${s.max}</span>`:`<span class="muted small">новое</span>`;};

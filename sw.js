@@ -1,5 +1,5 @@
 /* Service worker. Имя кэша меняется с каждой версией — это нормально, прогресс хранится отдельно (localStorage, ключ annaC1). */
-const CACHE = "annaC1-shell-v1";
+const CACHE = "annaC1-shell-v1.1";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
